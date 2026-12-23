@@ -1,8 +1,8 @@
 #pragma once
 // The files under public/ the service hands out (runtime.md §2.7, stage0-portus.md D-3).
 // The list is fixed at startup: GET and HEAD for exactly these files, and "/" for index.html.
-// public/src (TypeScript sources) is never served. The meeting page and its assets join in stage 6 with
-// their security headers (runtime.md §2.6).
+// public/src (TypeScript sources) is never served. The meeting page and its assets have routes of their own with
+// security headers (meetings/meeting_pages.hpp).
 #include <cstddef>
 #include <filesystem>
 #include <vector>

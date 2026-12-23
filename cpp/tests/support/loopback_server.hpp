@@ -22,10 +22,11 @@ public:
 	LoopbackServer(const LoopbackServer&) = delete;
 	LoopbackServer& operator=(const LoopbackServer&) = delete;
 
-	// Send "<method> <target> HTTP/1.1" with Host, Connection: close and extra_headers ("Name: value\r\n" each),
-	// then read until the server closes. Throws std::runtime_error when no complete response head arrives.
+	// Send "<method> <target> HTTP/1.1" with Host, Connection: close, extra_headers ("Name: value\r\n" each) and the
+	// bytes of body, then read until the server closes. Content-Length is the caller's to add. Throws
+	// std::runtime_error when no complete response head arrives.
 	[[nodiscard]] HttpAnswer request(std::string_view method, std::string_view target,
-		std::string_view extra_headers = {}) const;
+		std::string_view extra_headers = {}, std::string_view body = {}) const;
 
 private:
 	portus::LoopThread loop_;

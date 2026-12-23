@@ -12,6 +12,7 @@ std::vector<portus::StaticFile> public_assets() {
 		{"checkin.html", no_store},
 		{"checkin.js", no_store},
 		{"checkin.js.map", {}},
+		{"meetings.js.map", {}},
 		{"manifest.webmanifest", {}},
 		{"favicon.ico", {}},
 		{"favicon.svg", {}},

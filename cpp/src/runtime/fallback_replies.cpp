@@ -9,16 +9,17 @@ namespace {
 constexpr std::string_view kApiPrefix = "/api/";
 
 constexpr std::string_view kReservationsPath = "/api/reservations";
+constexpr std::string_view kMeetingsPath = "/api/meetings";
 
 std::string_view path_of(std::string_view target) {
 	const std::size_t query = target.find('?');
 	return query == std::string_view::npos ? target : target.substr(0, query);
 }
 
-bool is_reservation_path(std::string_view target) {
+// Whether the target is the area or something below it.
+bool is_in_area(std::string_view target, std::string_view area) {
 	const std::string_view path = path_of(target);
-	if (!path.starts_with(kReservationsPath)) return false;
-	return path.size() == kReservationsPath.size() || path[kReservationsPath.size()] == '/';
+	return path.starts_with(area) && (path.size() == area.size() || path[area.size()] == '/');
 }
 
 }
@@ -30,7 +31,8 @@ bool is_api_path(std::string_view target) noexcept {
 portus::Reply not_found_reply(const portus::RequestHead& head) {
 	if (!is_api_path(head.target)) return http::text_reply("404 Not Found", 404);
 	portus::Reply reply = http::error_reply(404, "not_found");
-	if (is_reservation_path(head.target)) reply.headers.emplace_back("Cache-Control", "private, no-store");
+	if (is_in_area(head.target, kReservationsPath)) reply.headers.emplace_back("Cache-Control", "private, no-store");
+	if (is_in_area(head.target, kMeetingsPath)) reply.headers.emplace_back("Cache-Control", "no-store");
 	return reply;
 }
 

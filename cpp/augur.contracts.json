@@ -29,6 +29,24 @@
       "module": "contracts/location_purpose.hpp",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-5",
+      "criterion": "C-5 MeetingSessions.completeLogin(nonce,code,verifier): PKCEを一度交換し原期限内の自前sessionをbindする",
+      "symbol": "MeetingSessions::complete_login",
+      "file": "src/meetings/meeting_sessions.cpp",
+      "module": "contracts/meeting_login.hpp",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-6",
+      "criterion": "C-6 MeetingSessions.run(id,operation,risk,authorize,execute): オンライン許可消費後に現在sessionと対象ACLを確認し一度だけ操作する",
+      "symbol": "MeetingSessions::run",
+      "file": "src/meetings/meeting_sessions.cpp",
+      "module": "contracts/meeting_operation.hpp",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

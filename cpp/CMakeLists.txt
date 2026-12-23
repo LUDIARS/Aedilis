@@ -92,7 +92,55 @@ add_library(aedilis_core STATIC
 	src/http/request_body.cpp
 	src/http/request_target.cpp
 	src/identity/corpus_manifest.cpp
+	src/meetings/actor_resolution.cpp
+	src/meetings/body_fields.cpp
+	src/meetings/concordia_handoff.cpp
+	src/meetings/device_credential.cpp
+	src/meetings/device_store.cpp
+	src/meetings/discord_client.cpp
+	src/meetings/discord_handlers.cpp
+	src/meetings/discord_id.cpp
+	src/meetings/discord_identity.cpp
+	src/meetings/discord_respondent_store.cpp
+	src/meetings/facility_booking.cpp
+	src/meetings/facility_check.cpp
+	src/meetings/failure_name.cpp
+	src/meetings/glab_handlers.cpp
+	src/meetings/glab_handoff.cpp
+	src/meetings/glab_handoff_store.cpp
 	src/meetings/google_oauth_config.cpp
+	src/meetings/identity_handlers.cpp
+	src/meetings/identity_store.cpp
+	src/meetings/login_handlers.cpp
+	src/meetings/meeting_answer.cpp
+	src/meetings/meeting_changes.cpp
+	src/meetings/meeting_config.cpp
+	src/meetings/meeting_cookies.cpp
+	src/meetings/meeting_defaults.cpp
+	src/meetings/meeting_guard.cpp
+	src/meetings/meeting_handlers.cpp
+	src/meetings/meeting_input.cpp
+	src/meetings/meeting_pages.cpp
+	src/meetings/meeting_plan.cpp
+	src/meetings/meeting_routes.cpp
+	src/meetings/meeting_sessions.cpp
+	src/meetings/meeting_store.cpp
+	src/meetings/meeting_view.cpp
+	src/meetings/notice_delivery.cpp
+	src/meetings/notice_handlers.cpp
+	src/meetings/notice_policy.cpp
+	src/meetings/notice_queue.cpp
+	src/meetings/notice_store.cpp
+	src/meetings/operation_policy.cpp
+	src/meetings/participation_policy.cpp
+	src/meetings/public_handlers.cpp
+	src/meetings/request_gate.cpp
+	src/meetings/request_rate.cpp
+	src/meetings/response_changes.cpp
+	src/meetings/response_handlers.cpp
+	src/meetings/response_input.cpp
+	src/meetings/response_store.cpp
+	src/meetings/session_gate.cpp
 	src/persistence/database.cpp
 	src/persistence/db_error.cpp
 	src/persistence/postgres_verify.cpp
@@ -128,14 +176,18 @@ add_library(aedilis_core STATIC
 	src/runtime/http_service.cpp
 	src/runtime/listen_port.cpp
 	src/runtime/local_time.cpp
+	src/runtime/meeting_runtime.cpp
+	src/runtime/periodic_worker.cpp
 	src/runtime/process_environment.cpp
 	src/runtime/public_assets.cpp
 	src/runtime/runtime_database.cpp
 	src/runtime/service_log.cpp
 	src/runtime/service_main.cpp
+	src/runtime/service_origin.cpp
 	src/runtime/service_routes.cpp
 	src/runtime/service_settings.cpp
 	src/runtime/setting_path.cpp
+	src/runtime/small_file.cpp
 	src/runtime/startup_banner.cpp
 	src/runtime/unhandled_error_guard.cpp
 	src/runtime/utf16_text.cpp
@@ -158,6 +210,10 @@ if(BUILD_TESTING)
 		tests/support/ed25519_key.cpp
 		tests/support/fake_authority.cpp
 		tests/support/loopback_server.cpp
+		tests/support/meeting_commands.cpp
+		tests/support/meeting_fixture.cpp
+		tests/support/meeting_queries.cpp
+		tests/support/meeting_tables.cpp
 		tests/support/paseto_signer.cpp
 		tests/support/photo_builder.cpp
 		tests/auth/authenticated_route_test.cpp
@@ -207,7 +263,41 @@ if(BUILD_TESTING)
 		tests/http/header_text_test.cpp
 		tests/http/request_body_test.cpp
 		tests/http/request_target_test.cpp
+		tests/meetings/actor_resolution_test.cpp
+		tests/meetings/body_fields_test.cpp
+		tests/meetings/concordia_handoff_test.cpp
+		tests/meetings/device_credential_test.cpp
+		tests/meetings/device_store_test.cpp
+		tests/meetings/discord_client_test.cpp
+		tests/meetings/discord_handlers_test.cpp
+		tests/meetings/discord_id_test.cpp
+		tests/meetings/facility_booking_test.cpp
+		tests/meetings/facility_check_test.cpp
+		tests/meetings/glab_handlers_test.cpp
+		tests/meetings/glab_handoff_test.cpp
 		tests/meetings/google_oauth_config_test.cpp
+		tests/meetings/identity_handlers_test.cpp
+		tests/meetings/login_handlers_test.cpp
+		tests/meetings/meeting_answer_test.cpp
+		tests/meetings/meeting_changes_test.cpp
+		tests/meetings/meeting_config_test.cpp
+		tests/meetings/meeting_cookies_test.cpp
+		tests/meetings/meeting_defaults_test.cpp
+		tests/meetings/meeting_handlers_test.cpp
+		tests/meetings/meeting_input_test.cpp
+		tests/meetings/meeting_plan_test.cpp
+		tests/meetings/meeting_sessions_test.cpp
+		tests/meetings/meeting_view_test.cpp
+		tests/meetings/notice_delivery_test.cpp
+		tests/meetings/notice_handlers_test.cpp
+		tests/meetings/notice_policy_test.cpp
+		tests/meetings/operation_policy_test.cpp
+		tests/meetings/participation_policy_test.cpp
+		tests/meetings/public_handlers_test.cpp
+		tests/meetings/request_rate_test.cpp
+		tests/meetings/response_changes_test.cpp
+		tests/meetings/response_handlers_test.cpp
+		tests/meetings/response_input_test.cpp
 		tests/persistence/database_test.cpp
 		tests/persistence/postgres_verify_test.cpp
 		tests/persistence/sql_parameters_test.cpp
@@ -226,9 +316,12 @@ if(BUILD_TESTING)
 		tests/runtime/env_bootstrap_test.cpp
 		tests/runtime/health_test.cpp
 		tests/runtime/local_time_test.cpp
+		tests/runtime/periodic_worker_test.cpp
 		tests/runtime/service_http_test.cpp
+		tests/runtime/service_origin_test.cpp
 		tests/runtime/service_output_test.cpp
 		tests/runtime/service_settings_test.cpp
+		tests/runtime/small_file_test.cpp
 		tests/runtime/utf16_text_test.cpp)
 	target_include_directories(aedilis_tests PRIVATE tests)
 	target_link_libraries(aedilis_tests PRIVATE aedilis_core aedilis_build_settings)

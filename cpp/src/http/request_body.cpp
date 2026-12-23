@@ -23,11 +23,15 @@ bool is_truthy(const portus::Json& value) noexcept {
 	return !value.is_null();
 }
 
-std::optional<portus::Json> truthy_json_body(const portus::RequestContext& ctx) {
+portus::Json json_body(const portus::RequestContext& ctx) {
 	const JsonLimits limits{.max_bytes = kMaxTextPerByte * ctx.body.size(), .max_values = kMaxBodyValues,
 		.max_depth = kMaxBodyDepth};
+	return parse_external_json(portus::utf8_decode_lossy(ctx.body), limits);
+}
+
+std::optional<portus::Json> truthy_json_body(const portus::RequestContext& ctx) {
 	try {
-		portus::Json body = parse_external_json(portus::utf8_decode_lossy(ctx.body), limits);
+		portus::Json body = json_body(ctx);
 		if (is_truthy(body)) return body;
 	} catch (const portus::JsonError&) {
 		// Unreadable counts as null.

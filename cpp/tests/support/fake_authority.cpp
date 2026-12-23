@@ -14,12 +14,12 @@ using portus::Json;
 
 constexpr std::int64_t kSessionLifetimeMs = 600'000;
 
-Json metadata() {
+Json metadata(const std::string& user_id, const std::string& expires_at) {
 	return Json::object({
 		{"user", Json::object(
-			{{"id", "cr-organizer"}, {"role", "general"}, {"displayName", "Organizer"}, {"email", Json()}})},
+			{{"id", user_id}, {"role", "general"}, {"displayName", "Organizer"}, {"email", Json()}})},
 		{"projectKey", "aedilis"},
-		{"expiresAt", portus::iso_time(portus::now_ms() + kSessionLifetimeMs)},
+		{"expiresAt", expires_at},
 	});
 }
 
@@ -34,6 +34,8 @@ void require(bool condition, const char* reason) {
 
 }
 
+FakeAuthority::FakeAuthority() : expires_at_(portus::iso_time(portus::now_ms() + kSessionLifetimeMs)) {}
+
 cernere::AuthorityCall FakeAuthority::function() {
 	return [this](std::string_view action, const Json& body) {
 		calls_.push_back({std::string(action), body});
@@ -41,6 +43,10 @@ cernere::AuthorityCall FakeAuthority::function() {
 		if (change_ && action == changed_action_) change_(result);
 		return result;
 	};
+}
+
+void FakeAuthority::add_grant(std::string token, std::string user_id) {
+	grants_.insert_or_assign(std::move(token), Grant{std::move(user_id), "", false});
 }
 
 void FakeAuthority::override_answer(std::string action, std::function<void(Json& answer)> change) {
@@ -55,20 +61,22 @@ std::vector<std::string> FakeAuthority::actions() const {
 }
 
 Json FakeAuthority::answer(std::string_view action, const Json& body) {
-	require(body.at("projectToken").as_string() == "project-token", "unknown grant");
+	const auto known = grants_.find(body.at("projectToken").as_string());
+	require(known != grants_.end(), "unknown grant");
+	Grant& grant = known->second;
 	if (action == "revoke") {
-		is_revoked_ = true;
+		grant.is_revoked = true;
 		return Json::object({{"revoked", true}});
 	}
-	require(!is_revoked_, "revoked");
+	require(!grant.is_revoked, "revoked");
 	const std::string& binding = body.at("sessionBinding").as_string();
 	if (action == "bind") {
-		require(binding_.empty() || binding_ == binding, "already bound");
-		binding_ = binding;
-		return metadata();
+		require(grant.binding.empty() || grant.binding == binding, "already bound");
+		grant.binding = binding;
+		return metadata(grant.user_id, expires_at_);
 	}
-	require(binding == binding_, "wrong session");
-	if (action == "check") return metadata();
+	require(binding == grant.binding, "wrong session");
+	if (action == "check") return metadata(grant.user_id, expires_at_);
 	const std::string_view risk = risk_for(body.at("action").as_string());
 	if (action == "authorize") {
 		return Json::object({{"permit", std::string(43, 'p')}, {"expiresIn", 30}, {"risk", risk}});

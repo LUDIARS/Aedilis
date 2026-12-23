@@ -24,14 +24,14 @@ ProjectCredentials checked(ProjectCredentials credentials) {
 	return credentials;
 }
 
-bool is_pkce_verifier(std::string_view text) {
+}
+
+bool is_pkce_verifier(std::string_view text) noexcept {
 	return text.size() >= kMinVerifierLength && text.size() <= kMaxVerifierLength
 		&& std::ranges::all_of(text, [](char c) {
 			return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_'
 				|| c == '~' || c == '-';
 		});
-}
-
 }
 
 CompositeClient::CompositeClient(ProjectCredentials credentials, http::HttpCall call)

@@ -69,13 +69,14 @@ LoopbackServer::~LoopbackServer() {
 }
 
 HttpAnswer LoopbackServer::request(std::string_view method, std::string_view target,
-	std::string_view extra_headers) const {
+	std::string_view extra_headers, std::string_view body) const {
 	std::string message(method);
 	message += ' ';
 	message += target;
 	message += " HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n";
 	message += extra_headers;
 	message += "\r\n";
+	message += body;
 
 	const auto deadline = std::chrono::steady_clock::now() + kExchangeTimeout;
 	const Connection connection(port_);

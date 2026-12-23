@@ -14,6 +14,7 @@
 #include "runtime/environment_names.hpp"
 #include "runtime/http_server_options.hpp"
 #include "runtime/http_service.hpp"
+#include "runtime/meeting_runtime.hpp"
 #include "runtime/process_environment.hpp"
 #include "runtime/public_assets.hpp"
 #include "runtime/runtime_database.hpp"
@@ -39,6 +40,7 @@ void run_service(const ServiceLogs& logs) {
 		std::string(env.non_blank(kEnvProjectClientSecret).value_or(std::string_view())), logs.app);
 	checkin::AttendanceNotifier attendance_notifier(
 		std::string(env.non_blank(kEnvMemoriaWebhookUrl).value_or(std::string_view())), logs.app);
+	MeetingRuntime meetings(env, cwd, database.session(), facilities, cernere, logs.app);
 	const RouteServices services{
 		.database = database.session(),
 		.tokens = cernere.tokens(),
@@ -47,16 +49,20 @@ void run_service(const ServiceLogs& logs) {
 		.notify_attendance =
 			[&attendance_notifier](const checkin::AttendanceEvent& event) { attendance_notifier.notify(event); },
 		.ask_cernere = cernere.project_request(),
+		.meetings = meetings.services(),
 		.log = logs.app,
 	};
 	auto routes = service_routes(settings, services, cwd / kPublicDirectoryName);
 	cernere.start();
+	meetings.start();
 	serve_until_stopped(
 		service_http_options(std::move(routes), service_admission(services), logs.http, logs.app), settings.port,
 		[&settings, &logs](int bound_port) {
 			for (const std::string& line : startup_banner(settings, bound_port)) logs.app.info(line);
 		});
+	meetings.request_stop();
 	cernere.stop();
+	meetings.stop();
 	// No request or background job is left; only now may the pool close.
 	if (!database.close()) throw std::runtime_error(kShutdownFailedMessage);
 }

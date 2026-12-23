@@ -27,7 +27,14 @@ inline constexpr std::string_view kEnvCheckinMinAssurance = "CHECKIN_MIN_ASSURAN
 inline constexpr std::string_view kEnvCheckinPasskeyStreakWarn = "CHECKIN_PASSKEY_STREAK_WARN";
 inline constexpr std::string_view kEnvMemoriaWebhookUrl = "MEMORIA_WEBHOOK_URL";	// may hold a secret
 
-inline constexpr std::array<std::string_view, 17> kServiceEnvironmentNames = {
+inline constexpr std::string_view kEnvCernerePublicUrl = "AEDILIS_CERNERE_PUBLIC_URL";
+inline constexpr std::string_view kEnvDiscordEnabled = "AEDILIS_DISCORD_ENABLED";
+inline constexpr std::string_view kEnvDiscordBotToken = "AEDILIS_DISCORD_BOT_TOKEN";	// secret
+inline constexpr std::string_view kEnvDiscordHandoffEnabled = "AEDILIS_DISCORD_HANDOFF_ENABLED";
+inline constexpr std::string_view kEnvDiscordGuildId = "AEDILIS_DISCORD_GUILD_ID";
+inline constexpr std::string_view kEnvConcordiaUrl = "CONCORDIA_URL";
+
+inline constexpr std::array<std::string_view, 23> kServiceEnvironmentNames = {
 	kEnvCernereBaseUrl,
 	kEnvPublicUrl,
 	kEnvProjectClientId,
@@ -45,6 +52,12 @@ inline constexpr std::array<std::string_view, 17> kServiceEnvironmentNames = {
 	kEnvCheckinMinAssurance,
 	kEnvCheckinPasskeyStreakWarn,
 	kEnvMemoriaWebhookUrl,
+	kEnvCernerePublicUrl,
+	kEnvDiscordEnabled,
+	kEnvDiscordBotToken,
+	kEnvDiscordHandoffEnabled,
+	kEnvDiscordGuildId,
+	kEnvConcordiaUrl,
 };
 
 }

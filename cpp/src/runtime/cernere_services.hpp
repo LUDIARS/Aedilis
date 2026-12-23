@@ -1,13 +1,15 @@
 #pragma once
-// The background work that keeps Aedilis connected to Cernere: the token keys and the project connection
-// (startAuth and createCernereProjectClient in server/index.ts). It has its own loop and workers, so a slow Cernere
-// does not hold up requests that do not need it.
+// Aedilis' connections to Cernere: the token keys and the project connection, which background work keeps up
+// (startAuth and createCernereProjectClient in server/index.ts), and the Composite authority, which is asked for
+// each login and each guarded operation. The background work has its own loop and workers, so a slow Cernere does not
+// hold up requests that do not need it.
 #include <atomic>
 #include <memory>
 #include <string>
 
 #include "auth/public_keys.hpp"
 #include "auth/token_verifier.hpp"
+#include "cernere/composite_client.hpp"
 #include "cernere/project_client.hpp"
 #include "cernere/project_requests.hpp"
 #include "portus/event_loop.hpp"
@@ -38,10 +40,14 @@ public:
 	// Asks Cernere over the project connection. Call it only while this object exists.
 	[[nodiscard]] cernere::ProjectRequest project_request();
 
+	// Logins and permits. Valid after this object is gone, but refuses every call after stop().
+	[[nodiscard]] const std::shared_ptr<cernere::CompositeClient>& composite() const noexcept { return composite_; }
+
 private:
 	std::shared_ptr<std::atomic<bool>> cancelled_;
 	std::shared_ptr<portus::PasetoKeyRing> keys_;
 	std::shared_ptr<const auth::TokenVerifier> tokens_;
+	std::shared_ptr<cernere::CompositeClient> composite_;
 	// The workers finish before the loop they report to stops.
 	portus::LoopThread loop_;
 	portus::ThreadPool workers_;

@@ -16,6 +16,7 @@
 #include "runtime/service_routes.hpp"
 #include "support/fake_database.hpp"
 #include "support/loopback_server.hpp"
+#include "support/meeting_fixture.hpp"
 #include "support/memory_log_sink.hpp"
 #include "support/temporary_directory.hpp"
 #include "support/test.hpp"
@@ -30,8 +31,8 @@ public:
 	ServiceUnderTest() : sink_(std::make_shared<aedilis::testing::MemoryLogSink>()), server_(options()) {}
 
 	[[nodiscard]] HttpAnswer request(std::string_view method, std::string_view target,
-		std::string_view extra_headers = {}) const {
-		return server_.request(method, target, extra_headers);
+		std::string_view extra_headers = {}, std::string_view body = {}) const {
+		return server_.request(method, target, extra_headers, body);
 	}
 
 	[[nodiscard]] std::vector<portus::LogRecord> logged() const { return sink_->records(); }
@@ -40,6 +41,9 @@ private:
 	portus::HttpServerOptions options() {
 		for (const portus::StaticFile& asset : aedilis::runtime::public_assets()) {
 			public_root_.write(asset.path, "content of " + asset.path);
+		}
+		for (const std::string file : {"meetings.html", "meetings.js", "meetings.css", "meetings-controls.css"}) {
+			public_root_.write(file, "content of " + file);
 		}
 		aedilis::runtime::ServiceSettings settings;
 		auto database = std::make_shared<aedilis::persistence::Database>(std::make_shared<aedilis::testing::FakePool>(
@@ -57,7 +61,7 @@ private:
 			.facilities = std::move(facilities), .booking_context_secret = {},
 			.notify_attendance = [](const aedilis::checkin::AttendanceEvent&) {},
 			.ask_cernere = [](std::string_view, std::string_view, const portus::Json&) { return portus::Json(); },
-			.log = log};
+			.meetings = meetings_.services, .log = log};
 		auto routes = aedilis::runtime::service_routes(settings, services, public_root_.path());
 		routes.emplace_back("GET", "/test/failure",
 			[](portus::RequestContext&) -> portus::Reply { throw std::runtime_error("private value"); });
@@ -67,6 +71,7 @@ private:
 	}
 
 	aedilis::testing::TemporaryDirectory public_root_;
+	aedilis::testing::MeetingFixture meetings_;
 	std::shared_ptr<aedilis::testing::MemoryLogSink> sink_;
 	aedilis::testing::LoopbackServer server_;
 };
@@ -162,6 +167,67 @@ AEDILIS_TEST(http_checkin_bodies_are_limited) {
 	CHECK(json.body == R"({"error":"payload_too_large"})");
 	// Who may not check in does not learn anything about the photo, and it is not received.
 	CHECK(service.request("POST", "/api/checkin/gps", "Content-Length: 10551297\r\n").status == 401);
+}
+
+// test/meeting-create-route.test.ts: a slash at the end is another path.
+AEDILIS_TEST(http_meeting_paths_are_exact_and_not_cached) {
+	const ServiceUnderTest service;
+	CHECK(service.request("GET", "/api/meetings/config").status == 200);
+	for (const std::string_view path : {"/api/meetings/", "/api/meetings/one/unknown"}) {
+		const HttpAnswer answer = service.request("GET", path);
+		CHECK(answer.status == 404);
+		CHECK(answer.body == R"({"error":"not_found"})");
+		CHECK(answer.headers.get("cache-control") == "no-store");
+	}
+	CHECK(service.request("GET", "/api/meetingsx").headers.count("cache-control") == 0);
+}
+
+AEDILIS_TEST(http_meeting_changes_are_checked_and_limited_to_128_kib) {
+	const ServiceUnderTest service;
+	constexpr std::string_view kPage = "Origin: https://ae.example\r\nContent-Type: application/json\r\n";
+	const HttpAnswer started =
+		service.request("POST", "/api/meetings/session/login/start", std::string(kPage) + "Content-Length: 2\r\n", "{}");
+	CHECK(started.status == 200);
+	CHECK(started.headers.get("set-cookie").starts_with("__Host-aedilis_login_nonce="));
+	CHECK(service.request("POST", "/api/meetings/session/login/start", "Content-Length: 2\r\n", "{}").status == 403);
+	const HttpAnswer large =
+		service.request("POST", "/api/meetings", std::string(kPage) + "Content-Length: 131073\r\n");
+	CHECK(large.status == 413);
+	CHECK(large.headers.get("content-type") == "application/json");
+	CHECK(large.body == R"({"error":"入力が大きすぎます"})");
+}
+
+// test/meeting-pages.test.ts
+AEDILIS_TEST(http_meeting_pages_have_one_address) {
+	const ServiceUnderTest service;
+	const std::string id = "7395f8d0-a6b6-4c44-808b-24e3073dc777";
+	const HttpAnswer page = service.request("GET", "/meeting/" + id);
+	CHECK(page.status == 200);
+	CHECK(page.body == "content of meetings.html");
+	CHECK(page.headers.get("referrer-policy") == "no-referrer");
+	CHECK(page.headers.get("x-frame-options") == "DENY");
+	CHECK(service.request("GET", "/meetings").body == "content of meetings.html");
+	for (const std::string& older :
+		{"/meetings?meeting=" + id, "/meetings.html?meeting=" + id, "/meetings/?meeting=" + id, "/meeting/" + id + "/"}) {
+		const HttpAnswer answer = service.request("GET", older);
+		CHECK(answer.status == 308);
+		CHECK(answer.headers.get("location") == "/meeting/" + id);
+	}
+	CHECK(service.request("GET", "/meetings.html").headers.get("location") == "/meetings");
+	for (const std::string_view path : {"/meeting/not-an-id", "/meetings?meeting=https://example.com"}) {
+		const HttpAnswer answer = service.request("GET", path);
+		CHECK(answer.status == 404);
+		CHECK(answer.body == "会議URLが不正です");
+	}
+}
+
+AEDILIS_TEST(http_meeting_assets_are_never_stored) {
+	const ServiceUnderTest service;
+	for (const std::string_view path : {"/meetings.js?v=1", "/meetings.css?v=1", "/meetings-controls.css?v=1"}) {
+		const HttpAnswer answer = service.request("GET", path);
+		CHECK(answer.status == 200);
+		CHECK(answer.headers.get("cache-control") == "no-store");
+	}
 }
 
 AEDILIS_TEST(http_head_answers_like_get_without_a_body) {

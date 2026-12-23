@@ -13,6 +13,9 @@
 
 namespace aedilis::cernere {
 
+// /^[A-Za-z0-9._~-]{43,128}$/ (RFC 7636): what the exchange accepts as a code verifier.
+[[nodiscard]] bool is_pkce_verifier(std::string_view text) noexcept;
+
 struct ExchangeResult {
 	std::string project_token;	// signed by Cernere; only passed on to bind, never verified here
 	CernereUser user;

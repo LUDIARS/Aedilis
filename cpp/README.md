@@ -43,7 +43,7 @@ CTest は 2 件。
 | 場所 | 内容 |
 |---|---|
 | `src/main.cpp` | ログを用意して `run_service` を呼ぶ |
-| `src/runtime/` | 環境変数の検査、設定、ログ、HTTP の設定、待受と停止、health、静的ファイル、Cernere 接続の開始と停止 |
+| `src/runtime/` | 環境変数の検査、設定、ログ、HTTP の設定、待受と停止、health、静的ファイル、Cernere 接続と会議の通知の開始と停止 |
 | `src/http/` | Node と同じ形の JSON・テキスト応答、ヘッダーの読み方、外部 JSON の上限、送信 HTTP の差し替え口 |
 | `src/identity/` | Corpus マニフェスト |
 | `src/auth/` | Cernere トークンの検証、公開鍵の更新、ログイン必須・管理者限定の経路、`/api/me` |
@@ -52,7 +52,7 @@ CTest は 2 件。
 | `src/facility/` | 施設マスタ (`facilities.json`)、施設キャッシュ、`/api/facilities` |
 | `src/reservation/` | 予約の表、入力の検査、表示形、`/api/reservations` |
 | `src/checkin/` | 出席の記録。ゲートウェイの署名と登録、GPS と写真 (`exif/`)、Memoria への通知、`/api/checkin*` と `/api/admin/gateways` |
-| `src/meetings/` | Google OAuth の設定 (会議の本体は段階 6) |
+| `src/meetings/` | 会議の作成・回答・確定、会議用のログイン、端末と Discord の本人確認、施設の予約、Discord への通知、`/api/meetings*` と会議ページ |
 | `src/persistence/` | PostgreSQL の窓口。順番待ち、トランザクション、値の型、エラーの分類、起動時の検査 |
 | `contracts/` | Augur 契約の述語 |
 | `augur.contracts.json`、`augur.inject.json` | Augur の契約表と注入設定 |
@@ -73,15 +73,15 @@ node <Augur>/bin/augur.mjs inject check --project cpp
 | 1 | `/api/health` | 1 | 実装済み |
 | 2 | `/.well-known/corpus-service.json` | 1 | 実装済み |
 | 3 | `/` | 1 | 実装済み (`public/index.html`) |
-| 4〜8 | 会議ページ | 6 | 未実装 |
+| 4〜8 | 会議ページ | 6 | 実装済み |
 | 9 | `/api/me` | 3 | 実装済み |
 | 10〜19 | 施設、予約 | 4 | 実装済み |
 | 20〜27 | チェックイン、ゲートウェイ | 5 | 実装済み |
 | 28〜35 | Managed Meet | 7 | 未実装 |
-| 36〜59 | 会議 | 6 | 未実装 |
+| 36〜59 | 会議 | 6 | 実装済み |
 | 60〜84 | GLab 委譲 | 8 | 未実装 |
 
-静的ファイルは `src/runtime/public_assets.cpp` の表にあるものだけを返す。会議画面の `meetings.*` は段階 6 で足す。
+静的ファイルは `src/runtime/public_assets.cpp` の表にあるものだけを返す。会議画面の `meetings.*` は、ページと同じ `src/meetings/meeting_pages.cpp` が返す。
 
 ## ログインが必要な経路
 
@@ -174,6 +174,26 @@ const std::string owner = database.transact([&](SqlSession& session) {
 | 管理者の一覧に付ける GLab プロフィール | 全員分を一度に Cernere へ聞く | 同時に 16 人まで。始めてから 10 秒を過ぎたら、残りの人は `null` |
 | Exif の読み取り | 空の extent を 1 つずつ数えるため、細工した HEIC で長く止まる | まとめて飛ばす。結果は同じ |
 | 契約 C-3 (GPS の記録に写真と位置を残さない) | 実行時に観測する | CTest だけで確かめる。観測には記録後の読み取りが 2 回要るため |
+
+### 会議
+
+| 項目 | Node | C++ |
+|---|---|---|
+| `server/meetings/settings.json` | ビルドに含める | 起動時に読む。無いか値が不正なら起動しない。通知の間隔は 24 時間、試行は 1000 回まで |
+| Discord の Bot トークンの変数名 | `settings.json` で選べる | `AEDILIS_DISCORD_BOT_TOKEN` に固定。`settings.json` に別の名前があれば起動しない |
+| 表に無いパス (`/api/meetings/...`) | ログインや送信元の検査を先に行う | 検査せずに 404 |
+| 通知を有効にするときの Discord 連携の確認 | DB のトランザクションの中で Cernere に聞く (最長 10 秒、他の DB 処理も待つ) | トランザクションの前に聞く。応答は同じ |
+| 会議用のログインを使わない作成・回答が断られたとき | 施設キャッシュの更新と、新しく作った本人情報は残る | まとめて取り消す (ログイン中の要求は Node も同じ) |
+| DB に保存された候補や会場の JSON | 上限なし | 1 MiB、値 65536 個、深さ 64 まで。超えたら、読めない JSON と同じ 400 |
+| Cernere へ送る操作の対象 (`resource`) | URL として正規化したパスとクエリ | 届いたままのパスとクエリ |
+| Discord の 429 で `retry_after` が数値でない | その回の送信を中断し、120 秒後にやり直す | 60 秒後にやり直す |
+| Discord の DM チャンネル ID | 検査しない | 数字だけ。他は送信失敗として扱う |
+| Discord の転送 (3xx) | 従う | 従わず、送信失敗として扱う |
+| Discord と Concordia の応答の大きさ | 上限なし | Discord は 256 KiB、Concordia は 16 KiB まで |
+| 停止したときに送信中だった通知 | 送信を続ける。DB が先に閉じると結果を記録できない | 打ち切る。試行の回数に数えず、次の起動の後に送り直す |
+| ログに出す失敗の名前 | JavaScript の例外名 | `DatabaseError`、`CompositeError`、`FetchError`、`InvalidBookingContext`、`Error` のどれか |
+
+会議用のログイン、要求の回数制限、ログイン途中の状態は、プロセスのメモリーに持つ。再起動すると全員がログインし直す。Node も同じ。
 
 ### データベース
 

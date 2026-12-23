@@ -11,6 +11,7 @@
 #include "checkin/attendance_notifier.hpp"
 #include "facility/facility.hpp"
 #include "http/admission.hpp"
+#include "meetings/meeting_services.hpp"
 #include "persistence/sql_session.hpp"
 #include "portus/http.hpp"
 #include "portus/log.hpp"
@@ -26,6 +27,7 @@ struct RouteServices {
 	std::string booking_context_secret;	// GLAB_AEDILIS_CONTEXT_SECRET, "" when unset
 	checkin::NotifyAttendance notify_attendance;
 	cernere::ProjectRequest ask_cernere;
+	std::shared_ptr<const meetings::MeetingServices> meetings;
 	portus::Logger log;
 };
 

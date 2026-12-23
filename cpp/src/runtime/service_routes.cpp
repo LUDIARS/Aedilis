@@ -9,6 +9,8 @@
 #include "checkin/gps_admission.hpp"
 #include "facility/facility_routes.hpp"
 #include "identity/corpus_manifest.hpp"
+#include "meetings/meeting_pages.hpp"
+#include "meetings/meeting_routes.hpp"
 #include "reservation/reservation_routes.hpp"
 #include "runtime/health_body.hpp"
 #include "runtime/health_route.hpp"
@@ -36,6 +38,7 @@ std::vector<portus::RouteDef> service_routes(const ServiceSettings& settings, co
 	routes.push_back(health_route(std::move(facts), services.database));
 	routes.push_back(identity::corpus_manifest_route());
 	routes.push_back(auth::me_route(services.tokens, services.database));
+	append(routes, meetings::meeting_routes(services.meetings));
 	append(routes, facility::facility_routes(
 		{.database = services.database, .source = services.facilities}, services.tokens));
 	append(routes, reservation::reservation_routes({.database = services.database, .facilities = services.facilities,
@@ -43,6 +46,7 @@ std::vector<portus::RouteDef> service_routes(const ServiceSettings& settings, co
 	append(routes, checkin::checkin_routes({.database = services.database, .notify = services.notify_attendance,
 		.ask_cernere = services.ask_cernere, .policy = settings.checkin_policy, .local_to_utc = &local_time_to_utc,
 		.log = services.log}, services.tokens));
+	append(routes, meetings::meeting_page_routes(public_root));
 	append(routes, public_asset_routes(public_root));
 	return routes;
 }

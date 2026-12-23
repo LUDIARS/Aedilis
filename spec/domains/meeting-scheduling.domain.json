@@ -16,6 +16,7 @@
     { "pathPattern": "(^|/)server/contracts/meeting-[a-z]+\\.contract\\.ts$" },
     { "pathPattern": "(^|/)server/meet/[^/]+$" },
     { "pathPattern": "(^|/)cpp/(?:src|tests)/meetings/[^/]+$" },
+    { "pathPattern": "(^|/)cpp/contracts/meeting_(?:login|operation)\\.hpp$" },
     { "pathPattern": "(^|/)test/(?:managed-meet|meet-[a-z0-9-]+)\\.test\\.ts$" },
     { "pathPattern": "(^|/)spec/feature/managed-google-meet\\.md$" }
   ],
