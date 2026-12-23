@@ -12,6 +12,7 @@
     },
     {
       "pathPattern": "(^|/)lib/(?:.*/)?[^/]+$"
-    }
+    },
+    { "pathPattern": "(^|/)cpp/(?:src|tests)/persistence/[^/]+$" }
   ]
 }

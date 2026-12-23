@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "contractsDir": "contracts",
+  "importFrom": "augur/contract_runtime.hpp",
+  "contracts": [
+    {
+      "id": "C-1",
+      "criterion": "C-1 assertRequiredEnv(env): 必須4変数が非空なら成功し、不足時は変数名のみのエラーで停止する。管理者IDは任意",
+      "symbol": "assert_required_env",
+      "file": "src/runtime/env_bootstrap.cpp",
+      "module": "contracts/startup_env.hpp",
+      "mode": "observe",
+      "sample": 1
+    }
+  ]
+}

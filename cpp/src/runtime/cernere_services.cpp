@@ -1,0 +1,44 @@
+#include "runtime/cernere_services.hpp"
+
+#include <cstddef>
+#include <utility>
+
+namespace aedilis::runtime {
+
+namespace {
+
+// One for the key refresh and one for the project sign-in; both block on Cernere.
+constexpr std::size_t kCernereWorkers = 2;
+
+}
+
+CernereServices::CernereServices(const ServiceSettings& settings, std::string client_secret, portus::Logger log)
+	: cancelled_(std::make_shared<std::atomic<bool>>(false)),
+	  keys_(std::make_shared<portus::PasetoKeyRing>()),
+	  tokens_(std::make_shared<const auth::TokenVerifier>(keys_, settings.audience, settings.admin_ids)),
+	  workers_(kCernereWorkers),
+	  key_refresh_(loop_.loop(), workers_, keys_,
+		  [origin = settings.cernere_origin, cancel = portus::FetchCancelFlag(cancelled_)] {
+			  return auth::fetch_public_keys(&portus::fetch, origin, cancel);
+		  },
+		  log),
+	  project_(loop_.loop(), workers_,
+		  cernere::ProjectCredentials{settings.cernere_origin, settings.cernere_client_id, std::move(client_secret)},
+		  log) {}
+
+CernereServices::~CernereServices() {
+	stop();
+}
+
+void CernereServices::start() {
+	key_refresh_.start();
+	project_.start();
+}
+
+void CernereServices::stop() {
+	cancelled_->store(true);
+	project_.close();
+	key_refresh_.stop();
+}
+
+}

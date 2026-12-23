@@ -9,6 +9,7 @@
     },
     {
       "pathPattern": "(^|/)server/routes/(?:facilities|reservations)\\.ts$"
-    }
+    },
+    { "pathPattern": "(^|/)cpp/(?:src|tests)/(?:facility|reservation)/[^/]+$" }
   ]
 }

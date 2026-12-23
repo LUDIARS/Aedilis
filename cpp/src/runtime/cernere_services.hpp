@@ -1,0 +1,48 @@
+#pragma once
+// The background work that keeps Aedilis connected to Cernere: the token keys and the project connection
+// (startAuth and createCernereProjectClient in server/index.ts). It has its own loop and workers, so a slow Cernere
+// does not hold up requests that do not need it.
+#include <atomic>
+#include <memory>
+#include <string>
+
+#include "auth/public_keys.hpp"
+#include "auth/token_verifier.hpp"
+#include "cernere/project_client.hpp"
+#include "portus/event_loop.hpp"
+#include "portus/log.hpp"
+#include "portus/thread_pool.hpp"
+#include "runtime/service_settings.hpp"
+
+namespace aedilis::runtime {
+
+class CernereServices {
+public:
+	// client_secret is CERNERE_PROJECT_CLIENT_SECRET. Nothing is contacted before start().
+	CernereServices(const ServiceSettings& settings, std::string client_secret, portus::Logger log);
+	~CernereServices();	// stop()
+	CernereServices(const CernereServices&) = delete;
+	CernereServices& operator=(const CernereServices&) = delete;
+
+	// Fetch the keys and connect in the background. Cernere being down is logged and retried; until the first key
+	// arrives every token is refused.
+	void start();
+
+	// Call after the HTTP server has stopped: requests in progress may still need Cernere.
+	void stop();
+
+	// Verifies with the keys loaded so far. Stays valid after this object is gone.
+	[[nodiscard]] const std::shared_ptr<const auth::TokenVerifier>& tokens() const noexcept { return tokens_; }
+
+private:
+	std::shared_ptr<std::atomic<bool>> cancelled_;
+	std::shared_ptr<portus::PasetoKeyRing> keys_;
+	std::shared_ptr<const auth::TokenVerifier> tokens_;
+	// The workers finish before the loop they report to stops.
+	portus::LoopThread loop_;
+	portus::ThreadPool workers_;
+	auth::PublicKeyRefresh key_refresh_;
+	cernere::ProjectClient project_;
+};
+
+}

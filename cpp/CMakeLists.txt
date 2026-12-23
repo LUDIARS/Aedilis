@@ -1,0 +1,196 @@
+cmake_minimum_required(VERSION 4.2)
+project(aedilis_service LANGUAGES CXX)
+
+# Lorica comes first: it also selects ISO C++23 (not /std:c++latest) for MSVC in this directory and below.
+find_package(Lorica CONFIG REQUIRED COMPONENTS boundary)
+# portus::postgres needs libpq. Missing libpq fails here instead of skipping the target.
+find_package(PostgreSQL REQUIRED)
+# Portus links these. Importing them here as well lets lorica_harden_target_tree resolve them from this scope.
+find_package(OpenSSL 3.0 REQUIRED)
+find_package(Threads REQUIRED)
+
+set(PORTUS_SOURCE_DIR "" CACHE PATH "Path to the Portus cpp source distribution")
+if(NOT EXISTS "${PORTUS_SOURCE_DIR}/include/portus/http_static.hpp"
+   OR NOT EXISTS "${PORTUS_SOURCE_DIR}/include/portus/postgres.hpp"
+   OR NOT EXISTS "${PORTUS_SOURCE_DIR}/include/augur/contract_runtime.hpp")
+	message(FATAL_ERROR "Set PORTUS_SOURCE_DIR to a Portus cpp directory with the parts of Aedilis stage 0 "
+		"(portus/http_static.hpp, portus/postgres.hpp, augur/contract_runtime.hpp)")
+endif()
+set(PORTUS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(PORTUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(PORTUS_WITH_POSTGRES ON CACHE STRING "" FORCE)
+add_subdirectory("${PORTUS_SOURCE_DIR}" portus-build EXCLUDE_FROM_ALL)
+
+# Warnings and Windows header settings shared by every Aedilis target.
+add_library(aedilis_build_settings INTERFACE)
+if(MSVC)
+	target_compile_options(aedilis_build_settings INTERFACE /W4)
+	target_compile_definitions(aedilis_build_settings INTERFACE NOMINMAX WIN32_LEAN_AND_MEAN)
+else()
+	target_compile_options(aedilis_build_settings INTERFACE -Wall -Wextra -Wpedantic)
+endif()
+
+# Everything except main(), so the tests link the same objects as the service.
+add_library(aedilis_core STATIC
+	src/auth/authenticated_route.cpp
+	src/auth/me_route.cpp
+	src/auth/public_keys.cpp
+	src/auth/request_token.cpp
+	src/auth/token_verifier.cpp
+	src/booking_access/audience.cpp
+	src/booking_access/audience_store.cpp
+	src/booking_access/booking_context.cpp
+	src/booking_access/booking_group.cpp
+	src/booking_access/request_principal.cpp
+	src/cernere/authority_http.cpp
+	src/cernere/composite_client.cpp
+	src/cernere/composite_credential.cpp
+	src/cernere/composite_delegation.cpp
+	src/cernere/composite_metadata.cpp
+	src/cernere/composite_sessions.cpp
+	src/cernere/delegation_digest.cpp
+	src/cernere/project_client.cpp
+	src/cernere/project_requests.cpp
+	src/cernere/vantan_profile.cpp
+	src/facility/facility_cache.cpp
+	src/facility/facility_json.cpp
+	src/facility/facility_routes.cpp
+	src/facility/local_facility_source.cpp
+	src/http/external_json.cpp
+	src/http/header_text.cpp
+	src/http/node_reply.cpp
+	src/http/request_body.cpp
+	src/http/request_target.cpp
+	src/identity/corpus_manifest.cpp
+	src/meetings/google_oauth_config.cpp
+	src/persistence/database.cpp
+	src/persistence/db_error.cpp
+	src/persistence/postgres_verify.cpp
+	src/persistence/row.cpp
+	src/persistence/schema_reference.cpp
+	src/persistence/serial_queue.cpp
+	src/persistence/sql_parameters.cpp
+	src/persistence/sql_session.cpp
+	src/persistence/sql_value.cpp
+	src/persistence/user_display_cache.cpp
+	src/persistence/value_codec.cpp
+	src/reservation/booking_request.cpp
+	src/reservation/minute_time.cpp
+	src/reservation/purpose_text.cpp
+	src/reservation/reservation_guard.cpp
+	src/reservation/reservation_reads.cpp
+	src/reservation/reservation_routes.cpp
+	src/reservation/reservation_store.cpp
+	src/reservation/reservation_view.cpp
+	src/reservation/reservation_writes.cpp
+	src/runtime/admin_ids.cpp
+	src/runtime/cernere_origin.cpp
+	src/runtime/cernere_services.cpp
+	src/runtime/console_line_sink.cpp
+	src/runtime/database_probe.cpp
+	src/runtime/database_url.cpp
+	src/runtime/env_bootstrap.cpp
+	src/runtime/environment.cpp
+	src/runtime/fallback_replies.cpp
+	src/runtime/health_body.cpp
+	src/runtime/health_route.cpp
+	src/runtime/http_server_options.cpp
+	src/runtime/http_service.cpp
+	src/runtime/listen_port.cpp
+	src/runtime/local_time.cpp
+	src/runtime/process_environment.cpp
+	src/runtime/public_assets.cpp
+	src/runtime/runtime_database.cpp
+	src/runtime/service_log.cpp
+	src/runtime/service_main.cpp
+	src/runtime/service_routes.cpp
+	src/runtime/service_settings.cpp
+	src/runtime/setting_path.cpp
+	src/runtime/startup_banner.cpp
+	src/runtime/unhandled_error_guard.cpp
+	src/runtime/utf16_text.cpp
+	src/runtime/utf8_path.cpp)
+target_compile_features(aedilis_core PUBLIC cxx_std_23)
+target_include_directories(aedilis_core PUBLIC src)
+target_link_libraries(aedilis_core PUBLIC portus::portus portus::postgres PRIVATE Lorica::boundary aedilis_build_settings)
+
+add_executable(aedilis_server src/main.cpp)
+target_link_libraries(aedilis_server PRIVATE aedilis_core aedilis_build_settings)
+# Hardens the executable and every library it links.
+lorica_harden_target_tree(aedilis_server)
+
+include(CTest)
+if(BUILD_TESTING)
+	add_executable(aedilis_tests
+		tests/support/main.cpp
+		tests/support/booking_tables.cpp
+		tests/support/fake_authority.cpp
+		tests/support/loopback_server.cpp
+		tests/support/paseto_signer.cpp
+		tests/auth/authenticated_route_test.cpp
+		tests/auth/public_keys_test.cpp
+		tests/auth/request_token_test.cpp
+		tests/auth/token_verifier_test.cpp
+		tests/booking_access/audience_store_test.cpp
+		tests/booking_access/audience_test.cpp
+		tests/booking_access/booking_context_test.cpp
+		tests/booking_access/request_principal_test.cpp
+		tests/cernere/composite_client_test.cpp
+		tests/cernere/composite_delegation_test.cpp
+		tests/cernere/composite_sessions_test.cpp
+		tests/cernere/project_client_test.cpp
+		tests/cernere/project_requests_test.cpp
+		tests/cernere/vantan_profile_test.cpp
+		tests/facility/facility_cache_test.cpp
+		tests/facility/facility_json_test.cpp
+		tests/facility/facility_routes_test.cpp
+		tests/facility/local_facility_source_test.cpp
+		tests/http/external_json_test.cpp
+		tests/http/header_text_test.cpp
+		tests/http/request_body_test.cpp
+		tests/http/request_target_test.cpp
+		tests/meetings/google_oauth_config_test.cpp
+		tests/persistence/database_test.cpp
+		tests/persistence/postgres_verify_test.cpp
+		tests/persistence/sql_parameters_test.cpp
+		tests/persistence/value_codec_test.cpp
+		tests/reservation/booking_request_test.cpp
+		tests/reservation/minute_time_test.cpp
+		tests/reservation/purpose_text_test.cpp
+		tests/reservation/reservation_change_test.cpp
+		tests/reservation/reservation_create_test.cpp
+		tests/reservation/reservation_guard_test.cpp
+		tests/reservation/reservation_reads_test.cpp
+		tests/reservation/reservation_store_test.cpp
+		tests/reservation/reservation_view_test.cpp
+		tests/runtime/cernere_origin_test.cpp
+		tests/runtime/database_url_test.cpp
+		tests/runtime/env_bootstrap_test.cpp
+		tests/runtime/health_test.cpp
+		tests/runtime/local_time_test.cpp
+		tests/runtime/service_http_test.cpp
+		tests/runtime/service_output_test.cpp
+		tests/runtime/service_settings_test.cpp
+		tests/runtime/utf16_text_test.cpp)
+	target_include_directories(aedilis_tests PRIVATE tests)
+	target_link_libraries(aedilis_tests PRIVATE aedilis_core aedilis_build_settings)
+	lorica_harden_target_tree(aedilis_tests)
+	add_test(NAME aedilis_tests COMMAND aedilis_tests)
+	# Contract observations of the tests stay in the build directory.
+	set_tests_properties(aedilis_tests PROPERTIES ENVIRONMENT "VESTIGIUM_LOGS_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-logs")
+
+	# Node is needed only while server/corpus.ts is the original of the manifest (until stage 10).
+	find_program(AEDILIS_NODE_EXECUTABLE node REQUIRED)
+	add_executable(aedilis_print_corpus_manifest tests/identity/print_corpus_manifest.cpp)
+	target_link_libraries(aedilis_print_corpus_manifest PRIVATE aedilis_core aedilis_build_settings)
+	lorica_harden_target_tree(aedilis_print_corpus_manifest)
+	add_test(NAME aedilis_corpus_manifest_parity COMMAND "${AEDILIS_NODE_EXECUTABLE}"
+		"${CMAKE_CURRENT_SOURCE_DIR}/tests/identity/corpus_manifest_parity.mjs"
+		"$<TARGET_FILE:aedilis_print_corpus_manifest>")
+	if(WIN32)
+		# The executables load libpq.dll at run time.
+		find_path(AEDILIS_LIBPQ_DLL_DIR NAMES libpq.dll HINTS "${PostgreSQL_LIBRARY_DIRS}/../bin" REQUIRED)
+		set_tests_properties(aedilis_tests aedilis_corpus_manifest_parity PROPERTIES
+			ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${AEDILIS_LIBPQ_DLL_DIR}")
+	endif()
+endif()

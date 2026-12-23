@@ -15,7 +15,8 @@
     "build:web": "esbuild app=public/src/app.ts checkin=public/src/checkin.ts meetings=public/src/meetings/app.ts --bundle --outdir=public --target=es2020 --sourcemap --format=esm",
     "watch:web": "npm run build:web -- --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.frontend.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:cpp": "node scripts/test-cpp.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.0.4",

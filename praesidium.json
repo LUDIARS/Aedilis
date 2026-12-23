@@ -1,0 +1,915 @@
+{
+  "version": 1,
+  "native": [
+    {
+      "file": "cpp/src/auth/authenticated_route.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/auth/me_route.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/auth/public_keys.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/auth/request_token.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/auth/token_verifier.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/booking_access/audience.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/booking_access/audience_store.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/booking_access/booking_context.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/booking_access/booking_group.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/booking_access/request_principal.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/authority_http.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/composite_client.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/composite_credential.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/composite_delegation.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/composite_metadata.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/composite_sessions.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/delegation_digest.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/project_client.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/project_requests.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/cernere/vantan_profile.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/facility/facility_cache.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/facility/facility_json.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/facility/facility_routes.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/facility/local_facility_source.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/http/external_json.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/http/header_text.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/http/node_reply.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/http/request_body.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/http/request_target.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/identity/corpus_manifest.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/main.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/meetings/google_oauth_config.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/database.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/db_error.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/postgres_verify.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/row.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/schema_reference.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/serial_queue.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/sql_parameters.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/sql_session.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/sql_value.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/user_display_cache.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/persistence/value_codec.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/booking_request.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/minute_time.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/purpose_text.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_guard.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_reads.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_routes.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_store.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_view.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/reservation/reservation_writes.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/admin_ids.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/cernere_origin.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/cernere_services.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/console_line_sink.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/database_probe.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/database_url.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/env_bootstrap.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/environment.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/fallback_replies.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/health_body.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/health_route.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/http_server_options.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/http_service.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/listen_port.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/local_time.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/process_environment.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/public_assets.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/runtime_database.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/service_log.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/service_main.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/service_routes.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/service_settings.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/setting_path.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/startup_banner.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/unhandled_error_guard.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/utf16_text.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/src/runtime/utf8_path.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/auth/authenticated_route_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/auth/public_keys_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/auth/request_token_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/auth/token_verifier_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/booking_access/audience_store_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/booking_access/audience_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/booking_access/booking_context_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/booking_access/request_principal_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/composite_client_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/composite_delegation_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/composite_sessions_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/project_client_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/project_requests_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/cernere/vantan_profile_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/facility/facility_cache_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/facility/facility_json_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/facility/facility_routes_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/facility/local_facility_source_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/http/external_json_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/http/header_text_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/http/request_body_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/http/request_target_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/identity/print_corpus_manifest.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/meetings/google_oauth_config_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/persistence/database_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/persistence/postgres_verify_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/persistence/sql_parameters_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/persistence/value_codec_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/booking_request_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/minute_time_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/purpose_text_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_change_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_create_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_guard_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_reads_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_store_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/reservation/reservation_view_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/cernere_origin_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/database_url_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/env_bootstrap_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/health_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/local_time_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/service_http_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/service_output_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/service_settings_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/runtime/utf16_text_test.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/support/booking_tables.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/support/fake_authority.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/support/loopback_server.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/support/main.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    },
+    {
+      "file": "cpp/tests/support/paseto_signer.cpp",
+      "standard": "c++23",
+      "includes": ["cpp/src", "cpp/tests", "cpp/contracts"],
+      "defines": ["NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "packages": ["pt-dc9934793125", "lr-6a7af5db471e", "odeum-openssl-3"]
+    }
+  ]
+}

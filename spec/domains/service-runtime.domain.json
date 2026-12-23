@@ -9,7 +9,15 @@
     },
     {
       "pathPattern": "(^|/)scripts/site/.*\\.mjs$"
-    }
+    },
+    { "pathPattern": "(^|/)cpp/CMakeLists\\.txt$" },
+    { "pathPattern": "(^|/)cpp/README\\.md$" },
+    { "pathPattern": "(^|/)cpp/augur\\.(?:contracts|inject)\\.json$" },
+    { "pathPattern": "(^|/)cpp/contracts/startup_env\\.hpp$" },
+    { "pathPattern": "(^|/)cpp/src/main\\.cpp$" },
+    { "pathPattern": "(^|/)cpp/src/(?:runtime|http)/[^/]+$" },
+    { "pathPattern": "(^|/)cpp/tests/(?:runtime|http|support)/[^/]+$" },
+    { "pathPattern": "(^|/)scripts/test-cpp\\.mjs$" }
   ],
   "specRefs": [
     "spec/feature/service-bootstrap.md"

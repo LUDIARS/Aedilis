@@ -9,6 +9,7 @@
     },
     {
       "pathPattern": "(^|/)server/corpus\\.ts$"
-    }
+    },
+    { "pathPattern": "(^|/)cpp/(?:src|tests)/(?:identity|auth|booking_access|cernere)/[^/]+$" }
   ]
 }
