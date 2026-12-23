@@ -260,3 +260,33 @@ GLab 委譲経路 (60〜84) は、ゲートが分類した操作だけが借用�
 補足 (誤りではないが実装時に注意する点):
 - 会議ページ (§2.1 の 4〜8 と §2.2 のヘッダ付与) は runtime.md に書かれているが、親文書では段階 6 (会議) に含まれる。段階 1 の受入 (runtime.md 596 行) に会議ページを含めるかは段階 1 の PR で決める。本書の段階表記は親文書に従い 6 とする。
 - GLab 委譲の Managed Meet で `bodyLimit(8192)` 超過が `503` `Meet連携に失敗しました。再読込してください` になる点、JSON 構文エラーが 400 でなく 503 になる点は、meet.md R1・R2 の推奨どおり互換のため再現する。
+
+## 5. 実装で決まったこと (段階 1〜8)
+
+領域仕様の推奨案から選んだもの。Node との違いは [cpp/README.md](../../../cpp/README.md) の「Node との差分」を正とする。
+
+| 項目 | 決定 | 場所 |
+|---|---|---|
+| DB 操作の順序 | プロセス内で受け付け順に 1 件ずつ。書き込みと、読み取りの一貫性が要る処理は `pg_advisory_xact_lock(17502, 2)` の下のトランザクション | `cpp/src/persistence/` |
+| 接続プール | 4 本。取得 5 秒、1 文 10 秒、遊休 30 秒 | `cpp/src/persistence/database_limits.hpp` |
+| 1 文が返す量 | 1024 行、16 MiB まで | 同上 |
+| 本文の上限 | 経路ごと。超過は本文を受け取る前に断る | `cpp/src/runtime/body_limits.hpp` |
+| Composite の資格情報 | 会議のログインと GLab 委譲で 1 つを共用する (glab.md §10 の未決) | `cpp/src/runtime/cernere_services.hpp` |
+| 経路の一致 | 末尾の `/` や `//` を区別し、表に無いパスは処理しない | `cpp/src/runtime/service_routes.cpp` |
+| `server/meetings/settings.json` | 起動時に同じファイルを読む。段階 10 で `server/` の外へ移す | `cpp/src/meetings/meeting_defaults.cpp` |
+
+領域仕様の §10 にある「Portus に足りないもの」は、段階 0 の部品 ([stage0-portus.md](stage0-portus.md) の P1〜P7) で足した。関数名は仕様の提案と違うものがある。
+
+| 仕様の提案 | 実際 |
+|---|---|
+| `parse_iso_time` | `portus::parse_iso8601_ms` (`portus/text.hpp`) |
+| `js_number` (`util.hpp`) | `portus::js_number` (`portus/text.hpp`) |
+| `base64_decode_lenient` を Aedilis に置く | `portus::base64_decode_lenient` (`portus/crypto.hpp`) |
+| `iso_time` は書式化だけ | 同じ。範囲外の時刻は例外になる |
+
+## 6. 切り替え前に確かめること
+
+- HQ と AWS の `CERNERE_BASE_URL` がループバックの `http://` であること。C++ 版は https では起動しない。
+- HQ と AWS のプロセスの時間帯。オフセットの無い日時はその時間帯で読む。
+- AWS の DB に、起動時に検査する 21 表がそろっていること。
+- `cpp/src/checkin/policy_summary.cpp` の連続記録の SQL が、実際の PostgreSQL で動くこと。

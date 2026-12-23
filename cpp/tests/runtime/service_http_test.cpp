@@ -16,6 +16,7 @@
 #include "runtime/service_routes.hpp"
 #include "support/fake_database.hpp"
 #include "support/loopback_server.hpp"
+#include "support/meet_fixture.hpp"
 #include "support/meeting_fixture.hpp"
 #include "support/memory_log_sink.hpp"
 #include "support/temporary_directory.hpp"
@@ -56,12 +57,14 @@ private:
 		auto facilities = std::make_shared<const aedilis::facility::LocalFacilitySource>(
 			std::vector<aedilis::facility::Facility>());
 		const portus::Logger log("app", portus::LogLevel::Info, {sink_});
-		// No request of these tests gets past the login, so nothing is announced and Cernere is never asked.
+		// No request of these tests gets past the login, so nothing is announced. Cernere is asked only about
+		// delegations, and confirms none.
 		const aedilis::runtime::RouteServices services{.database = std::move(database), .tokens = std::move(tokens),
 			.facilities = std::move(facilities), .booking_context_secret = {},
 			.notify_attendance = [](const aedilis::checkin::AttendanceEvent&) {},
 			.ask_cernere = [](std::string_view, std::string_view, const portus::Json&) { return portus::Json(); },
-			.meetings = meetings_.services, .log = log};
+			.ask_authority = [](std::string_view, const portus::Json&) { return portus::Json(); },
+			.meetings = meetings_.services, .meet = meet_.services, .log = log};
 		auto routes = aedilis::runtime::service_routes(settings, services, public_root_.path());
 		routes.emplace_back("GET", "/test/failure",
 			[](portus::RequestContext&) -> portus::Reply { throw std::runtime_error("private value"); });
@@ -72,6 +75,7 @@ private:
 
 	aedilis::testing::TemporaryDirectory public_root_;
 	aedilis::testing::MeetingFixture meetings_;
+	aedilis::testing::MeetFixture meet_;
 	std::shared_ptr<aedilis::testing::MemoryLogSink> sink_;
 	aedilis::testing::LoopbackServer server_;
 };
@@ -169,6 +173,49 @@ AEDILIS_TEST(http_checkin_bodies_are_limited) {
 	CHECK(service.request("POST", "/api/checkin/gps", "Content-Length: 10551297\r\n").status == 401);
 }
 
+// glab.md §2.2, §2.4: nothing below the path of GLab is open to anybody else, and nobody learns what exists there.
+AEDILIS_TEST(http_glab_paths_are_exact_and_need_a_delegation) {
+	const ServiceUnderTest service;
+	for (const std::string_view path : {"", "/", "/unknown", "/meetings/", "/meetings/config", "/reservations/public",
+			 "/meet/oauth/callback", "/meetings/not-an-id"}) {
+		const HttpAnswer answer = service.request("GET", "/api/integrations/glab" + std::string(path));
+		CHECK(answer.status == 403);
+		CHECK(answer.body == R"({"error":"unclassified_glab_operation"})");
+		CHECK(answer.headers.get("cache-control") == "private, no-store");
+	}
+	CHECK(service.request("HEAD", "/api/integrations/glab/facilities").status == 403);
+	CHECK(service.request("GET", "/api/integrations/glabx").status == 404);
+	for (const std::string_view path : {"/facilities", "/reservations", "/meetings", "/meet/status"}) {
+		const HttpAnswer answer = service.request("GET", "/api/integrations/glab" + std::string(path));
+		CHECK(answer.status == 401);
+		CHECK(answer.body == R"({"error":"scoped_delegation_required"})");
+		CHECK(answer.headers.get("cache-control") == "private, no-store");
+	}
+}
+
+AEDILIS_TEST(http_glab_bodies_are_limited_by_operation) {
+	const ServiceUnderTest service;
+	const std::string proof = "Authorization: Cernere-Delegation " + std::string(43, 'd')
+		+ "\r\nX-Cernere-Request-Id: one\r\nX-Glab-Booking-Context: signed\r\nContent-Type: application/json\r\n";
+	const std::string id = "/0f8fad5b-d9cb-469f-a165-70867728950e";
+	const auto send = [&](std::string_view method, const std::string& path, std::string_view length) {
+		return service.request(method, "/api/integrations/glab" + path,
+			proof + "Content-Length: " + std::string(length) + "\r\n");
+	};
+	const HttpAnswer large = send("POST", "/reservations", "65537");
+	CHECK(large.status == 413);
+	CHECK(large.body == R"({"error":"delegated_request_ended_or_invalid"})");
+	CHECK(large.headers.get("cache-control") == "private, no-store");
+	CHECK(send("DELETE", "/meetings" + id, "65537").status == 413);
+	CHECK(send("DELETE", "/reservations" + id, "1").status == 413);
+	CHECK(send("POST", "/meet" + id, "8193").status == 413);
+	// Without a delegation the size does not matter.
+	CHECK(service.request("POST", "/api/integrations/glab/reservations", "Content-Length: 65537\r\n").status == 401);
+	const HttpAnswer unconfirmed = send("DELETE", "/reservations" + id, "0");
+	CHECK(unconfirmed.status == 503);
+	CHECK(unconfirmed.body == R"({"error":"current_delegation_unconfirmed"})");
+}
+
 // test/meeting-create-route.test.ts: a slash at the end is another path.
 AEDILIS_TEST(http_meeting_paths_are_exact_and_not_cached) {
 	const ServiceUnderTest service;
@@ -195,6 +242,30 @@ AEDILIS_TEST(http_meeting_changes_are_checked_and_limited_to_128_kib) {
 	CHECK(large.status == 413);
 	CHECK(large.headers.get("content-type") == "application/json");
 	CHECK(large.body == R"({"error":"入力が大きすぎます"})");
+}
+
+AEDILIS_TEST(http_managed_meet_paths_are_exact_and_not_cached) {
+	const ServiceUnderTest service;
+	const HttpAnswer status = service.request("GET", "/api/meet/status");
+	CHECK(status.status == 401);
+	CHECK(status.headers.get("cache-control") == "no-store");
+	CHECK(status.headers.get("referrer-policy") == "no-referrer");
+	for (const std::string_view path : {"/api/meet/", "/api/meet/one/unknown", "/api/meet/oauth/unknown"}) {
+		const HttpAnswer answer = service.request("GET", path);
+		CHECK(answer.status == 404);
+		CHECK(answer.body == R"({"error":"not_found"})");
+		CHECK(answer.headers.get("cache-control") == "no-store");
+	}
+	CHECK(service.request("GET", "/api/meetx").headers.count("cache-control") == 0);
+}
+
+AEDILIS_TEST(http_managed_meet_bodies_are_limited_to_8_kib) {
+	const ServiceUnderTest service;
+	constexpr std::string_view kPage = "Origin: https://ae.example\r\nContent-Type: application/json\r\n";
+	const HttpAnswer large =
+		service.request("POST", "/api/meet/oauth/start", std::string(kPage) + "Content-Length: 8193\r\n");
+	CHECK(large.status == 503);
+	CHECK(large.body == R"({"error":"Meet連携に失敗しました。再読込してください"})");
 }
 
 // test/meeting-pages.test.ts

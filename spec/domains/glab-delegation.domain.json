@@ -5,7 +5,8 @@
   "templateRules": [],
   "membership": [
     { "pathPattern": "(^|/)server/glab/(?:.*/)?[^/]+$" },
-    { "pathPattern": "(^|/)test/glab-(?:reservation|meeting|managed-meet)-target\\.test\\.ts$" }
+    { "pathPattern": "(^|/)test/glab-(?:reservation|meeting|managed-meet)-target\\.test\\.ts$" },
+    { "pathPattern": "(^|/)cpp/(?:src|tests)/glab/[^/]+$" }
   ],
   "specRefs": ["spec/feature/glab-reservation-delegation.md", "spec/feature/glab-meeting-delegation.md", "spec/feature/glab-managed-meet-delegation.md"]
 }

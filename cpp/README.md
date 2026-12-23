@@ -43,8 +43,8 @@ CTest は 2 件。
 | 場所 | 内容 |
 |---|---|
 | `src/main.cpp` | ログを用意して `run_service` を呼ぶ |
-| `src/runtime/` | 環境変数の検査、設定、ログ、HTTP の設定、待受と停止、health、静的ファイル、Cernere 接続と会議の通知の開始と停止 |
-| `src/http/` | Node と同じ形の JSON・テキスト応答、ヘッダーの読み方、外部 JSON の上限、送信 HTTP の差し替え口 |
+| `src/runtime/` | 環境変数の検査、設定、ログ、HTTP の設定、待受と停止、health、静的ファイル、Cernere 接続と会議の通知の開始と停止、Managed Meet の組み立て |
+| `src/http/` | Node と同じ形の JSON・テキスト応答、ヘッダーの読み方、外部 JSON の上限、フォーム形式の本文、送信 HTTP の差し替え口 |
 | `src/identity/` | Corpus マニフェスト |
 | `src/auth/` | Cernere トークンの検証、公開鍵の更新、ログイン必須・管理者限定の経路、`/api/me` |
 | `src/booking_access/` | 予約の公開範囲と、GLab が署名した所属の確認 |
@@ -53,6 +53,8 @@ CTest は 2 件。
 | `src/reservation/` | 予約の表、入力の検査、表示形、`/api/reservations` |
 | `src/checkin/` | 出席の記録。ゲートウェイの署名と登録、GPS と写真 (`exif/`)、Memoria への通知、`/api/checkin*` と `/api/admin/gateways` |
 | `src/meetings/` | 会議の作成・回答・確定、会議用のログイン、端末と Discord の本人確認、施設の予約、Discord への通知、`/api/meetings*` と会議ページ |
+| `src/meet/` | Managed Meet。Google アカウントの接続、会議室の作成と設定、`/api/meet*` |
+| `src/glab/` | GLab 委譲。操作の表、Cernere への確認、施設・予約・会議・Managed Meet の処理への受け渡し、`/api/integrations/glab/*` |
 | `src/persistence/` | PostgreSQL の窓口。順番待ち、トランザクション、値の型、エラーの分類、起動時の検査 |
 | `contracts/` | Augur 契約の述語 |
 | `augur.contracts.json`、`augur.inject.json` | Augur の契約表と注入設定 |
@@ -77,9 +79,9 @@ node <Augur>/bin/augur.mjs inject check --project cpp
 | 9 | `/api/me` | 3 | 実装済み |
 | 10〜19 | 施設、予約 | 4 | 実装済み |
 | 20〜27 | チェックイン、ゲートウェイ | 5 | 実装済み |
-| 28〜35 | Managed Meet | 7 | 未実装 |
+| 28〜35 | Managed Meet | 7 | 実装済み |
 | 36〜59 | 会議 | 6 | 実装済み |
-| 60〜84 | GLab 委譲 | 8 | 未実装 |
+| 60〜84 | GLab 委譲 | 8 | 実装済み |
 
 静的ファイルは `src/runtime/public_assets.cpp` の表にあるものだけを返す。会議画面の `meetings.*` は、ページと同じ `src/meetings/meeting_pages.cpp` が返す。
 
@@ -194,6 +196,34 @@ const std::string owner = database.transact([&](SqlSession& session) {
 | ログに出す失敗の名前 | JavaScript の例外名 | `DatabaseError`、`CompositeError`、`FetchError`、`InvalidBookingContext`、`Error` のどれか |
 
 会議用のログイン、要求の回数制限、ログイン途中の状態は、プロセスのメモリーに持つ。再起動すると全員がログインし直す。Node も同じ。
+
+### Managed Meet
+
+| 項目 | Node | C++ |
+|---|---|---|
+| 表に無いパス (`/api/meet/...`) | ログインや送信元の検査を先に行う | 検査せずに 404 |
+| GLab の戻り先 URI | URL として正規化してから比べる | 正規化で変わる書き方 (`..`、符号化が要る文字、末尾の `?`・`#`、`@` など) は許可しない。`scheme://` の形でなければ 400 |
+| Google の応答の大きさ | 上限なし | 1 MiB、値 65536 個まで。超えたら 503 |
+| Meet の参加者の一覧 | 最後のページまで読む | 100 ページ (1 万人) まで。超えたら 503 |
+| Google が返す参加者の名前 | そのまま次の宛先に使う | 会議室の名前と合うか確かめ、合わなければ 503 |
+| メールアドレスの比較 | 全文字の大文字と小文字を区別しない | 英字だけ区別しない |
+| 認可の開始 | 古い state の削除と新しい state の保存は別々 | 1 つのトランザクション |
+| 会議の公開範囲、状態、Meet の読み取り | 文ごとに読む | 1 つのトランザクション |
+| 想定外の失敗 (503) | 記録しない | 失敗の名前だけをログに出す。名前は会議と同じ |
+
+Google に会議室の作成を頼んだ後は、利用者の接続が切れても結果を保存する。作成の結果が分からないときは `uncertain` と記録し、作り直さない。Node も同じ。
+
+### GLab 委譲
+
+| 項目 | Node | C++ |
+|---|---|---|
+| `/api/integrations/glab/meetings/` (末尾の `/`) | 委譲を Cernere で消費してから 403 | 消費せずに 403 |
+| 施設 ID の `%` が復号できない | 委譲を消費してから処理に渡す | 消費せずに 403 |
+| 本文を読む制限時間 | 15 秒。超えたら 408 | 全経路共通の 120 秒。超えたら応答せずに切断 |
+| 408 に置き換えた応答のヘッダー | 元の応答のものが残る | 残さない |
+| 会議の処理の失敗 (503) | 記録しない | 失敗の名前だけをログに出す。Managed Meet と Cernere での確認も同じ |
+
+GLab が接続を切るか、委譲の期限 (最長 30 秒) が過ぎると、その要求は続けない。会議の変更は取り消す。Managed Meet は Google の応答を待つので取り消せず、それまでに保存した分は残る。Node も同じ。
 
 ### データベース
 

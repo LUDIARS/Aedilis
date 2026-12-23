@@ -31,17 +31,21 @@ const StoredResponse& MeetingTables::response() const {
 std::vector<persistence::Row> MeetingTables::all(std::string_view sql, const persistence::SqlValues& values) {
 	fail_if_asked(sql);
 	std::optional<std::vector<persistence::Row>> found = run_meeting_query(rows, sql, values);
+	if (!found) found = run_meet_query(meet, sql, values);
 	return found ? std::move(*found) : booking.all(sql, values);
 }
 
 std::uint64_t MeetingTables::run(std::string_view sql, const persistence::SqlValues& values) {
 	fail_if_asked(sql);
-	const std::optional<std::uint64_t> changed = run_meeting_command(rows, sql, values);
+	if (on_change) on_change();
+	std::optional<std::uint64_t> changed = run_meeting_command(rows, sql, values);
+	if (!changed) changed = run_meet_command(meet, sql, values);
 	return changed ? *changed : booking.run(sql, values);
 }
 
 void MeetingTables::run_transaction(const std::function<void(persistence::SqlSession&)>& work) {
 	MeetingRows rows_before = rows;
+	MeetRows meet_before = meet;
 	BookingTables::Rows booking_before = booking.rows;
 	++open_transactions_;
 	try {
@@ -49,6 +53,7 @@ void MeetingTables::run_transaction(const std::function<void(persistence::SqlSes
 	} catch (...) {
 		--open_transactions_;
 		rows = std::move(rows_before);
+		meet = std::move(meet_before);
 		booking.rows = std::move(booking_before);
 		throw;
 	}

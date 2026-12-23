@@ -16,9 +16,11 @@
 
 namespace aedilis::meetings {
 
-portus::Reply perform_meeting_request(const MeetingServices& services, const MeetingRoute& route,
-	const portus::RequestContext& ctx, persistence::SqlSession& database,
-	const booking_access::RouteIdentities& identities, portus::HeaderList& reply_headers) {
+namespace {
+
+portus::Reply perform(const MeetingServices& services, const MeetingRoute& route, const portus::RequestContext& ctx,
+	persistence::SqlSession& database, const booking_access::RouteIdentities& identities,
+	portus::HeaderList& reply_headers) {
 	require_trusted_change(services, ctx, identities);
 	if (route.access != MeetingAccess::Login) {
 		refuse_old_credentials(ctx, identities);
@@ -34,12 +36,15 @@ portus::Reply perform_meeting_request(const MeetingServices& services, const Mee
 	return call_route(services, route, ctx, database, identities, reply_headers);
 }
 
+}
+
 portus::Reply answer_meeting_request(const MeetingServices& services, const MeetingRoute& route,
-	const portus::RequestContext& ctx) {
+	const portus::RequestContext& ctx, persistence::SqlSession& database,
+	const booking_access::RouteIdentities& identities) {
 	portus::HeaderList reply_headers = {{"Cache-Control", "no-store"}};
 	portus::Reply reply;
 	try {
-		reply = perform_meeting_request(services, route, ctx, *services.database, {}, reply_headers);
+		reply = perform(services, route, ctx, database, identities, reply_headers);
 	} catch (const MeetingRefusal& refusal) {
 		reply = http::error_reply(refusal.status(), refusal.what());
 	} catch (const portus::JsonError&) {

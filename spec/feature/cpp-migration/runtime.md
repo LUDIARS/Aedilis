@@ -500,8 +500,8 @@ C++ 版は Actio `cpp/include/augur/contract_runtime.hpp` と同じ形を使う�
 - PG 起動検査に失敗したら待ち受けない。実行時の DDL は `meeting_glab_handoff` の `CREATE TABLE IF NOT EXISTS` だけ。
 - プロセス内の DB 操作は受付順に 1 つずつ。書き込みは必ず `pg_advisory_xact_lock(17502, 2)` の下で行う。
 - DB エラーは分類コードと固定メッセージだけを外へ出す。
-- OPTIONS は常に 204 (CORS)。全応答に `Access-Control-Allow-Origin: *`。
-- `/api/` 配下の未定義経路は JSON 404、それ以外は `/` への 302。
+- OPTIONS は常に 204 (CORS)。全応答に `Access-Control-Allow-Origin: *`。C++ は表にあるパスだけ 204 ([D-3](stage0-portus.md))。
+- `/api/` 配下の未定義経路は JSON 404、それ以外は `/` への 302。C++ は 302 の代わりに 404 (D-3)。
 
 ---
 

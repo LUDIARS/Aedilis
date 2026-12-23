@@ -1,5 +1,7 @@
 #include "runtime/fallback_replies.hpp"
 
+#include "glab/glab_operation.hpp"
+#include "glab/glab_replies.hpp"
 #include "http/node_reply.hpp"
 
 namespace aedilis::runtime {
@@ -10,6 +12,7 @@ constexpr std::string_view kApiPrefix = "/api/";
 
 constexpr std::string_view kReservationsPath = "/api/reservations";
 constexpr std::string_view kMeetingsPath = "/api/meetings";
+constexpr std::string_view kMeetPath = "/api/meet";
 
 std::string_view path_of(std::string_view target) {
 	const std::size_t query = target.find('?');
@@ -30,9 +33,12 @@ bool is_api_path(std::string_view target) noexcept {
 
 portus::Reply not_found_reply(const portus::RequestHead& head) {
 	if (!is_api_path(head.target)) return http::text_reply("404 Not Found", 404);
+	if (is_in_area(head.target, glab::kGlabPath)) return glab::unclassified_reply();
 	portus::Reply reply = http::error_reply(404, "not_found");
 	if (is_in_area(head.target, kReservationsPath)) reply.headers.emplace_back("Cache-Control", "private, no-store");
-	if (is_in_area(head.target, kMeetingsPath)) reply.headers.emplace_back("Cache-Control", "no-store");
+	if (is_in_area(head.target, kMeetingsPath) || is_in_area(head.target, kMeetPath)) {
+		reply.headers.emplace_back("Cache-Control", "no-store");
+	}
 	return reply;
 }
 

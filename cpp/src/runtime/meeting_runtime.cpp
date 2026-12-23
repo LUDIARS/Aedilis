@@ -11,14 +11,12 @@ namespace aedilis::runtime {
 
 namespace {
 
-std::shared_ptr<meetings::MeetingSessions> make_sessions(const std::shared_ptr<cernere::CompositeClient>& composite) {
+std::shared_ptr<meetings::MeetingSessions> make_sessions(const CernereServices& cernere) {
 	return std::make_shared<meetings::MeetingSessions>(
-		[composite](const std::string& code, const std::string& verifier) {
+		[composite = cernere.composite()](const std::string& code, const std::string& verifier) {
 			return composite->exchange(code, verifier);
 		},
-		[composite](std::string_view action, const portus::Json& body) {
-			return composite->call_service(action, body);
-		});
+		cernere.authority_call());
 }
 
 }
@@ -49,7 +47,7 @@ MeetingRuntime::MeetingRuntime(const Environment& env, const std::filesystem::pa
 	});
 	// Set after make_shared, not in the initializer: clang's analyzer loses a shared_ptr made in an aggregate
 	// temporary that is then moved, and reports it as leaked (cplusplus.NewDeleteLeaks).
-	services->sessions = make_sessions(cernere.composite());
+	services->sessions = make_sessions(cernere);
 	services->rate = std::make_shared<meetings::RequestRate>();
 	services_ = std::move(services);
 }

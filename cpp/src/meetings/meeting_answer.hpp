@@ -9,15 +9,12 @@
 
 namespace aedilis::meetings {
 
-// Run every check of the route and its handler. database is the one of the services, or the transaction the caller
-// has opened for the request. Throws what the handler throws.
-[[nodiscard]] portus::Reply perform_meeting_request(const MeetingServices& services, const MeetingRoute& route,
-	const portus::RequestContext& ctx, persistence::SqlSession& database,
-	const booking_access::RouteIdentities& identities, portus::HeaderList& reply_headers);
-
-// perform_meeting_request for a direct request, with every failure as a reply. Nothing about an unexpected failure
+// Run every check of the route and its handler, with every failure as a reply. Nothing about an unexpected failure
 // reaches the caller; its kind is logged. No answer may be cached.
+// database is the one of the services, or the transaction the caller has opened for the request. identities are what
+// the caller already knows about who asks.
 [[nodiscard]] portus::Reply answer_meeting_request(const MeetingServices& services, const MeetingRoute& route,
-	const portus::RequestContext& ctx);
+	const portus::RequestContext& ctx, persistence::SqlSession& database,
+	const booking_access::RouteIdentities& identities);
 
 }

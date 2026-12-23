@@ -14,6 +14,7 @@
 #include "runtime/environment_names.hpp"
 #include "runtime/http_server_options.hpp"
 #include "runtime/http_service.hpp"
+#include "runtime/managed_meet.hpp"
 #include "runtime/meeting_runtime.hpp"
 #include "runtime/process_environment.hpp"
 #include "runtime/public_assets.hpp"
@@ -49,7 +50,10 @@ void run_service(const ServiceLogs& logs) {
 		.notify_attendance =
 			[&attendance_notifier](const checkin::AttendanceEvent& event) { attendance_notifier.notify(event); },
 		.ask_cernere = cernere.project_request(),
+		.ask_authority = cernere.authority_call(),
 		.meetings = meetings.services(),
+		.meet = managed_meet_services(env, meetings.services()->config.public_origin, database.session(), cernere,
+			logs.app),
 		.log = logs.app,
 	};
 	auto routes = service_routes(settings, services, cwd / kPublicDirectoryName);

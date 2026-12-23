@@ -33,6 +33,8 @@ Aedilis に複製せず、共有部品は Portus / Lorica へ独立 PR で足す
 
 ## 段階
 
+段階 1〜8 は `cpp/` に実装した。コンパイルだけを確かめ、試験は実行していない (実行には人間の許可が要る)。段階 9a 以降は未着手。
+
 移植仕様 (経路・応答・SQL・不変条件) は [cpp-migration/](cpp-migration/README.md)、段階 0 の決定は [stage0-portus.md](cpp-migration/stage0-portus.md) にある。
 
 各段階は独立した Revisor local PR にする。移行中は Node 版が 17502 で稼働し続け、C++ 候補は別の loopback ポートと隔離 DB で検証する。

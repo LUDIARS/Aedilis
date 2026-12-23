@@ -38,6 +38,7 @@ portus::HttpServerOptions service_http_options(std::vector<portus::RouteDef> rou
 	options.max_route_body_bytes = kServerBodyCapBytes;
 	options.worker_threads = kWorkerThreads;
 	options.request_timeout_ms = kRequestTimeoutMs;
+	options.watch_client_close = true;	// a delegated request of GLab ends with its connection
 	return options;
 }
 

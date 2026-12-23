@@ -10,6 +10,7 @@
 #include "auth/public_keys.hpp"
 #include "auth/token_verifier.hpp"
 #include "cernere/composite_client.hpp"
+#include "cernere/composite_metadata.hpp"
 #include "cernere/project_client.hpp"
 #include "cernere/project_requests.hpp"
 #include "portus/event_loop.hpp"
@@ -42,6 +43,9 @@ public:
 
 	// Logins and permits. Valid after this object is gone, but refuses every call after stop().
 	[[nodiscard]] const std::shared_ptr<cernere::CompositeClient>& composite() const noexcept { return composite_; }
+
+	// Asks the Composite authority about a login or a delegation. Valid as long as composite().
+	[[nodiscard]] cernere::AuthorityCall authority_call() const;
 
 private:
 	std::shared_ptr<std::atomic<bool>> cancelled_;

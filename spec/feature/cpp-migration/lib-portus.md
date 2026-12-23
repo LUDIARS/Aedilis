@@ -481,7 +481,7 @@ std::string json_quote(std::string_view s);
 
 - 値は `std::variant<std::nullptr_t, bool, double, std::string, Array, Object>`。数値は全て double (JS の `number` と同じ精度)。整数型を別に持たない
 - オブジェクトは挿入順を保つ (JS と同じ)。`find` / `set` は線形探索。`parse` と `merge_body` は索引を使って 2 乗時間を避ける
-- `parse`: 深さ 64 まで (`too deep`)。同じキーは後勝ち (JS と同じ)。前ゼロ・末尾の余分な文字を拒否。対にならないサロゲートは U+FFFD に置き換える (JS は残す)。失敗の文言は `invalid json: <理由> at <位置>`
+- `parse`: 深さ 64 まで (`too deep`)。同じキーは後勝ち (JS と同じ)。前ゼロ・末尾の余分な文字を拒否。対にならないサロゲートは U+FFFD に置き換える (JS は残す。段階 0 で、残す指定 `JsonLoneSurrogate` を足した)。失敗の文言は `invalid json: <理由> at <位置>`
 - `as_*` は型が違うと既定値を返し、例外を出さない。外部入力の検査では `is_*` で型を先に確かめる (JS の `typeof` 検査の写し)
 
 `dump` と `JSON.stringify` の差 (Node 版との応答照合で効く点):

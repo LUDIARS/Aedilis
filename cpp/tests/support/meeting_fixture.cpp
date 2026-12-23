@@ -1,13 +1,10 @@
 #include "support/meeting_fixture.hpp"
 
-#include <algorithm>
-#include <stdexcept>
+#include <string_view>
 #include <utility>
 
-#include "booking_access/booking_context.hpp"
 #include "facility/local_facility_source.hpp"
 #include "meetings/meeting_routes.hpp"
-#include "portus/util.hpp"
 #include "support/booking_assertion.hpp"
 #include "support/test.hpp"
 
@@ -16,37 +13,6 @@ namespace aedilis::testing {
 namespace {
 
 constexpr std::string_view kMeetingsPath = "/api/meetings";
-
-bool is_reading(const MeetingCall& call) {
-	return call.method == "GET" || call.method == "HEAD";
-}
-
-bool names(const MeetingCall& call, std::string_view header) {
-	return std::ranges::any_of(call.headers,
-		[header](const auto& item) { return portus::to_lower(item.first) == header; });
-}
-
-portus::RequestContext request_of(const MeetingCall& call) {
-	portus::RequestContext ctx;
-	ctx.method = call.method;
-	ctx.target = std::string(kMeetingsPath) + call.path;
-	ctx.path = ctx.target.substr(0, ctx.target.find('?'));
-	ctx.remote_addr = "127.0.0.1";
-	if (!is_reading(call)) {
-		ctx.body = call.body;
-		if (!names(call, "origin")) ctx.headers.add("origin", kMeetingOrigin);
-		if (!names(call, "content-type")) ctx.headers.add("content-type", "application/json");
-	}
-	for (const auto& [name, value] : call.headers) ctx.headers.add(name, value);
-	return ctx;
-}
-
-portus::RouterOptions strict_routes() {
-	portus::RouterOptions options;
-	options.strict_paths = true;
-	options.head_uses_get = true;
-	return options;
-}
 
 }
 
@@ -83,28 +49,12 @@ MeetingFixture::MeetingFixture() {
 }
 
 portus::Reply MeetingFixture::send(const MeetingCall& call) {
-	portus::RequestContext ctx = request_of(call);
-	const portus::Router router(meetings::meeting_routes(services), strict_routes());
-	const std::optional<portus::RouteMatch> match = router.match(ctx.method, ctx.target);
-	if (!match) {
-		report_failure(__FILE__, __LINE__, "no route for " + ctx.method + " " + ctx.target);
-		return portus::Reply(404);
-	}
-	ctx.params = match->params;
-	return match->def->handler(ctx);
+	return send_call(meetings::meeting_routes(services), kMeetingsPath, call);
 }
 
 portus::Reply MeetingFixture::send_from_glab(const std::string& user_id, MeetingCall call) {
-	constexpr std::int64_t kLifetimeMs = 20'000;
-	portus::Json statement = booking_statement();
-	statement.set("userId", user_id);
-	statement.set("method", call.method);
-	statement.set("path", std::string(kMeetingsPath) + call.path);
-	statement.set("bodyHash", portus::hex(portus::sha256(is_reading(call) ? std::string() : call.body)));
-	statement.set("expiresAt", portus::now_ms() + kLifetimeMs);
-	call.headers.emplace_back("authorization", login.authorization(user_id));
-	call.headers.emplace_back(booking_access::kBookingContextHeader, sign_booking_statement(statement));
-	return send(call);
+	return send(signed_by_glab(std::move(call), kMeetingsPath, user_id, booking_statement().at("groups"),
+		login.authorization(user_id)));
 }
 
 portus::Reply MeetingBrowser::send(MeetingCall call) {
@@ -139,29 +89,6 @@ void MeetingBrowser::keep(const portus::Reply& reply) {
 			cookies[name] = pair.substr(name.size() + 1);
 		}
 	}
-}
-
-std::vector<std::string> header_values(const portus::Reply& reply, std::string_view name) {
-	std::vector<std::string> values;
-	for (const auto& [key, value] : reply.headers) {
-		if (key == name) values.push_back(value);
-	}
-	return values;
-}
-
-std::string set_cookie(const portus::Reply& reply, std::string_view cookie) {
-	for (const std::string& header : header_values(reply, "Set-Cookie")) {
-		if (header.starts_with(std::string(cookie) + "=")) return header;
-	}
-	return "";
-}
-
-portus::Json json_of(const portus::Reply& reply) {
-	return portus::Json::parse(reply.body);
-}
-
-std::string error_of(const portus::Reply& reply) {
-	return json_of(reply).at("error").as_string();
 }
 
 }

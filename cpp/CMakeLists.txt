@@ -86,12 +86,46 @@ add_library(aedilis_core STATIC
 	src/facility/facility_json.cpp
 	src/facility/facility_routes.cpp
 	src/facility/local_facility_source.cpp
+	src/glab/delegated_call.cpp
+	src/glab/glab_operation.cpp
+	src/glab/glab_replies.cpp
+	src/glab/glab_routes.cpp
+	src/glab/managed_meet_target.cpp
+	src/glab/meeting_permission.cpp
+	src/glab/meeting_target.cpp
+	src/glab/operation_table.cpp
+	src/glab/request_gate.cpp
+	src/glab/reservation_target.cpp
 	src/http/external_json.cpp
+	src/http/form_text.cpp
 	src/http/header_text.cpp
+	src/http/id_form.cpp
 	src/http/node_reply.cpp
 	src/http/request_body.cpp
 	src/http/request_target.cpp
 	src/identity/corpus_manifest.cpp
+	src/meet/authorization_target.cpp
+	src/meet/authorization_url.cpp
+	src/meet/google_account.cpp
+	src/meet/google_http.cpp
+	src/meet/google_tokens.cpp
+	src/meet/meet_answer.cpp
+	src/meet/meet_api.cpp
+	src/meet/meet_config.cpp
+	src/meet/meet_gate.cpp
+	src/meet/meet_oauth.cpp
+	src/meet/meet_routes.cpp
+	src/meet/meet_services.cpp
+	src/meet/oauth_cookie.cpp
+	src/meet/oauth_handlers.cpp
+	src/meet/oauth_state_store.cpp
+	src/meet/organizer_store.cpp
+	src/meet/redirect_uris.cpp
+	src/meet/return_path.cpp
+	src/meet/space_handlers.cpp
+	src/meet/space_provisioner.cpp
+	src/meet/space_store.cpp
+	src/meet/token_lifetime.cpp
 	src/meetings/actor_resolution.cpp
 	src/meetings/body_fields.cpp
 	src/meetings/concordia_handoff.cpp
@@ -176,6 +210,7 @@ add_library(aedilis_core STATIC
 	src/runtime/http_service.cpp
 	src/runtime/listen_port.cpp
 	src/runtime/local_time.cpp
+	src/runtime/managed_meet.cpp
 	src/runtime/meeting_runtime.cpp
 	src/runtime/periodic_worker.cpp
 	src/runtime/process_environment.cpp
@@ -205,11 +240,17 @@ include(CTest)
 if(BUILD_TESTING)
 	add_executable(aedilis_tests
 		tests/support/main.cpp
+		tests/support/api_call.cpp
 		tests/support/booking_tables.cpp
 		tests/support/checkin_tables.cpp
 		tests/support/ed25519_key.cpp
 		tests/support/fake_authority.cpp
+		tests/support/fake_delegations.cpp
+		tests/support/fake_google.cpp
+		tests/support/glab_fixture.cpp
 		tests/support/loopback_server.cpp
+		tests/support/meet_fixture.cpp
+		tests/support/meet_rows.cpp
 		tests/support/meeting_commands.cpp
 		tests/support/meeting_fixture.cpp
 		tests/support/meeting_queries.cpp
@@ -259,10 +300,31 @@ if(BUILD_TESTING)
 		tests/facility/facility_json_test.cpp
 		tests/facility/facility_routes_test.cpp
 		tests/facility/local_facility_source_test.cpp
+		tests/glab/managed_meet_target_test.cpp
+		tests/glab/meeting_target_test.cpp
+		tests/glab/operation_table_test.cpp
+		tests/glab/request_gate_test.cpp
+		tests/glab/reservation_target_test.cpp
 		tests/http/external_json_test.cpp
+		tests/http/form_text_test.cpp
 		tests/http/header_text_test.cpp
 		tests/http/request_body_test.cpp
 		tests/http/request_target_test.cpp
+		tests/meet/authorization_target_test.cpp
+		tests/meet/authorization_url_test.cpp
+		tests/meet/google_account_test.cpp
+		tests/meet/google_http_test.cpp
+		tests/meet/google_tokens_test.cpp
+		tests/meet/meet_answer_test.cpp
+		tests/meet/meet_api_test.cpp
+		tests/meet/meet_config_test.cpp
+		tests/meet/oauth_handlers_test.cpp
+		tests/meet/organizer_store_test.cpp
+		tests/meet/redirect_uris_test.cpp
+		tests/meet/return_path_test.cpp
+		tests/meet/space_handlers_test.cpp
+		tests/meet/space_provisioner_test.cpp
+		tests/meet/token_lifetime_test.cpp
 		tests/meetings/actor_resolution_test.cpp
 		tests/meetings/body_fields_test.cpp
 		tests/meetings/concordia_handoff_test.cpp

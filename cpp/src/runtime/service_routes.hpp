@@ -7,10 +7,12 @@
 #include <vector>
 
 #include "auth/token_verifier.hpp"
+#include "cernere/composite_metadata.hpp"
 #include "cernere/project_requests.hpp"
 #include "checkin/attendance_notifier.hpp"
 #include "facility/facility.hpp"
 #include "http/admission.hpp"
+#include "meet/meet_services.hpp"
 #include "meetings/meeting_services.hpp"
 #include "persistence/sql_session.hpp"
 #include "portus/http.hpp"
@@ -27,7 +29,9 @@ struct RouteServices {
 	std::string booking_context_secret;	// GLAB_AEDILIS_CONTEXT_SECRET, "" when unset
 	checkin::NotifyAttendance notify_attendance;
 	cernere::ProjectRequest ask_cernere;
+	cernere::AuthorityCall ask_authority;	// about delegations
 	std::shared_ptr<const meetings::MeetingServices> meetings;
+	std::shared_ptr<const meet::MeetServices> meet;
 	portus::Logger log;
 };
 

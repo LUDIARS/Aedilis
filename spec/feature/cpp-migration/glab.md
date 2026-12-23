@@ -158,7 +158,7 @@ app.route('/api/facilities', ...); app.route('/api/reservations', ...); app.rout
 
 分類の分解: `relative` が `'/'` でも `'/mine'` でもないとき `parts = relative.slice(1).split('/')`、`parts[0]` が uuid でなければ `null`。`parts.length === 1` は GET/PATCH/DELETE だけ、`parts.length === 2` は `finalize`/`responses` の POST、`parts.length === 3` は `responses/{uuid}` の PATCH と `glab-event/{finalize|cancel}` の POST。それ以外は `null` → 403。除外される例: `/session`・`/session/login/*`・`/config`・`/facilities`・回答の DELETE・Discord 系・`HEAD`。
 
-**末尾スラッシュ**: `/api/integrations/glab/meetings/` は `relative` が `'/'` になり M1/M3 に分類され、委譲証明が**消費される**。しかし Hono は strict 照合のため会議ルーターの `/` には一致せず `router.all('*')` が 403 `{"error":"unclassified_glab_operation"}` を返し、トランザクションはロールバックされる。C++ もこの順序 (消費してから 403) を再現する。
+**末尾スラッシュ**: `/api/integrations/glab/meetings/` は `relative` が `'/'` になり M1/M3 に分類され、委譲証明が**消費される**。しかし Hono は strict 照合のため会議ルーターの `/` には一致せず `router.all('*')` が 403 `{"error":"unclassified_glab_operation"}` を返し、トランザクションはロールバックされる。C++ は末尾スラッシュを表に無いパスとして扱い、**消費せずに** 403 を返す (応答は同じ。`cpp/README.md` の「Node との差分」)。
 
 **ミドルウェア連鎖** (この順):
 1. 共通ゲート (§2.2)。

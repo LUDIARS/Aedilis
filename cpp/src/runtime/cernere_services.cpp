@@ -39,6 +39,12 @@ cernere::ProjectRequest CernereServices::project_request() {
 	};
 }
 
+cernere::AuthorityCall CernereServices::authority_call() const {
+	return [composite = composite_](std::string_view action, const portus::Json& body) {
+		return composite->call_service(action, body);
+	};
+}
+
 void CernereServices::start() {
 	key_refresh_.start();
 	project_.start();

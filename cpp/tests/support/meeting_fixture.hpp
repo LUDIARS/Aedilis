@@ -4,11 +4,11 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include "meetings/meeting_services.hpp"
 #include "portus/http.hpp"
+#include "support/api_call.hpp"
 #include "support/fake_authority.hpp"
 #include "support/login.hpp"
 #include "support/meeting_tables.hpp"
@@ -16,14 +16,9 @@
 
 namespace aedilis::testing {
 
-inline constexpr const char* kMeetingOrigin = "https://ae.example";
+inline constexpr const char* kMeetingOrigin = kPageOrigin;
 
-struct MeetingCall {
-	std::string method = "GET";
-	std::string path;				// after "/api/meetings"
-	std::string body = "{}";		// not sent with a GET or HEAD
-	portus::HeaderList headers;		// these replace what our own pages send under the same name
-};
+using MeetingCall = ApiCall;	// the path is the one after "/api/meetings"
 
 class MeetingFixture {
 public:
@@ -65,13 +60,5 @@ private:
 
 	MeetingFixture& service_;
 };
-
-// Every value of the header, in order.
-[[nodiscard]] std::vector<std::string> header_values(const portus::Reply& reply, std::string_view name);
-// The Set-Cookie header for this cookie, or "".
-[[nodiscard]] std::string set_cookie(const portus::Reply& reply, std::string_view cookie);
-[[nodiscard]] portus::Json json_of(const portus::Reply& reply);
-// The sentence of a refusal, or "".
-[[nodiscard]] std::string error_of(const portus::Reply& reply);
 
 }

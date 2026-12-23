@@ -358,6 +358,8 @@ python3 <Lorica>/tools/verify_binary.py <実行ファイル> [--readelf <信頼�
 
 ## 5. 例 1: 上限付き JSON 本文
 
+実装は `cpp/src/http/external_json.*` にあり、値の数と深さの超過は 413 ではなく JSON の構文誤りと同じ 400 にした (下の例と違う)。本文の大きさの超過は、経路ごとの上限が本文を受け取る前に断る。
+
 会議 API (`/api/meetings`、Node は `server/meetings/routes.ts`) を例にする。Node は `bodyLimit({ maxSize: 131072, ... })` で超過を `{ error: '入力が大きすぎます' }` と 413、JSON の構文誤りを `{ error: '入力形式が不正です' }` と 400 で返す。
 
 ```cpp

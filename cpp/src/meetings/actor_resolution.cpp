@@ -1,10 +1,10 @@
 #include "meetings/actor_resolution.hpp"
 
-#include <algorithm>
 #include <chrono>
 #include <utility>
 
 #include "cernere/authority_http.hpp"
+#include "http/id_form.hpp"
 #include "meetings/device_store.hpp"
 #include "meetings/discord_respondent_store.hpp"
 #include "meetings/identity_store.hpp"
@@ -18,19 +18,11 @@ namespace {
 
 using booking_access::BookingPrincipal;
 
-// /^[0-9a-f-]{36}$/i
-bool is_meeting_id(std::string_view text) {
-	constexpr std::size_t kLength = 36;
-	return text.size() == kLength && std::ranges::all_of(text, [](char c) {
-		return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F') || c == '-';
-	});
-}
-
 // Somebody who answers this one meeting as a member of the Discord server.
 std::optional<MeetingActor> discord_respondent(persistence::SqlSession& session, const portus::RequestContext& ctx,
 	std::int64_t now_ms) {
 	const std::string& meeting_id = ctx.params.at("id").as_string();
-	if (!is_meeting_id(meeting_id)) return std::nullopt;
+	if (!http::has_id_form(meeting_id)) return std::nullopt;
 	std::optional<MeetingIdentity> identity =
 		find_device_identity(session, read_cookie(ctx.headers, kDiscordCookie), meeting_id, now_ms);
 	if (!identity || identity->user_id) return std::nullopt;

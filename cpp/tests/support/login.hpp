@@ -21,13 +21,15 @@ public:
 	}
 
 	// The value of the Authorization header.
-	[[nodiscard]] std::string authorization(const std::string& user_id, portus::Json display_name = {}) const {
+	[[nodiscard]] std::string authorization(const std::string& user_id, portus::Json display_name = {},
+		portus::Json project_key = {}) const {
 		constexpr std::int64_t kHour = 3'600'000;
 		const std::int64_t now = portus::now_ms();
 		return "Bearer " + signer_.sign(portus::Json::object({
 			{"kind", "user_for_project"},
 			{"sub", user_id},
 			{"displayName", std::move(display_name)},
+			{"projectKey", std::move(project_key)},
 			{"aud", kAudience},
 			{"iat", portus::iso_time(now - kHour)},
 			{"exp", portus::iso_time(now + kHour)},

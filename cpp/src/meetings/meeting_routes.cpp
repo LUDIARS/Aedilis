@@ -61,7 +61,9 @@ std::vector<portus::RouteDef> meeting_routes(const std::shared_ptr<const Meeting
 	std::vector<portus::RouteDef> routes;
 	for (const MeetingRoute& route : meeting_route_table()) {
 		portus::RouteDef& row = routes.emplace_back(route.method, std::string("/api/meetings") + route.path,
-			[services, &route](portus::RequestContext& ctx) { return answer_meeting_request(*services, route, ctx); });
+			[services, &route](portus::RequestContext& ctx) {
+				return answer_meeting_request(*services, route, ctx, *services->database, {});
+			});
 		row.with_body_limit(runtime::kMeetingsBodyBytes, &too_large_reply).without_body_merge();
 	}
 	return routes;

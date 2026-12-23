@@ -34,7 +34,11 @@ inline constexpr std::string_view kEnvDiscordHandoffEnabled = "AEDILIS_DISCORD_H
 inline constexpr std::string_view kEnvDiscordGuildId = "AEDILIS_DISCORD_GUILD_ID";
 inline constexpr std::string_view kEnvConcordiaUrl = "CONCORDIA_URL";
 
-inline constexpr std::array<std::string_view, 23> kServiceEnvironmentNames = {
+inline constexpr std::string_view kEnvMeetGlabRedirectUris = "AEDILIS_MEET_GLAB_REDIRECT_URIS";
+// The earlier name of the same list, read only while the new one is unset.
+inline constexpr std::string_view kEnvMeetExternalRedirectUris = "AEDILIS_MEET_EXTERNAL_REDIRECT_URIS";
+
+inline constexpr std::array<std::string_view, 25> kServiceEnvironmentNames = {
 	kEnvCernereBaseUrl,
 	kEnvPublicUrl,
 	kEnvProjectClientId,
@@ -58,6 +62,8 @@ inline constexpr std::array<std::string_view, 23> kServiceEnvironmentNames = {
 	kEnvDiscordHandoffEnabled,
 	kEnvDiscordGuildId,
 	kEnvConcordiaUrl,
+	kEnvMeetGlabRedirectUris,
+	kEnvMeetExternalRedirectUris,
 };
 
 }
