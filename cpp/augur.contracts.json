@@ -11,6 +11,24 @@
       "module": "contracts/startup_env.hpp",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-2",
+      "criterion": "C-2 processCheckin(db, attestation, authorization): purpose 欠落または \"attendance\" は従来通り受理し、それ以外 (例 \"mfa\") は purpose_mismatch (403, code PURPOSE_MISMATCH) で拒否する。browser 経路 (subjectUserId) と kiosk 直送 gateway-verify 経路 (gatewayLanId) の両方に適用される",
+      "symbol": "process_checkin",
+      "file": "src/checkin/attestation_checkin.cpp",
+      "module": "contracts/checkin_purpose.hpp",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-4",
+      "criterion": "C-4 processCheckin(db, attestation, authorization): purpose \"location\" の位置の宣言は出席として受理しない (署名が正規なら purpose_mismatch 403)",
+      "symbol": "process_checkin",
+      "file": "src/checkin/attestation_checkin.cpp",
+      "module": "contracts/location_purpose.hpp",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

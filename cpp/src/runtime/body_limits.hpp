@@ -13,7 +13,9 @@ inline constexpr std::size_t kDefaultRouteBodyBytes = 1048576;
 // POST and PATCH /api/reservations, as on the GLab routes. Node has no limit there; without one, a few bookings
 // with a huge purpose would make every list larger than one database result may be.
 inline constexpr std::size_t kReservationBodyBytes = 65536;
-// POST /api/checkin/gps: MAX_PHOTO_BYTES + 64 KiB; over the limit is 413 {"error":"photo_invalid"} (stage 5).
+// The check-in routes that take JSON; over the limit is 413 {"error":"payload_too_large"}. Node has no limit there.
+inline constexpr std::size_t kCheckinJsonBodyBytes = 65536;
+// POST /api/checkin/gps: MAX_PHOTO_BYTES + 64 KiB; over the limit is 413 {"error":"photo_invalid"}.
 inline constexpr std::size_t kGpsPhotoBodyBytes = 10551296;
 // /api/meetings*: over the limit is 413 {"error":"入力が大きすぎます"} (stage 6).
 inline constexpr std::size_t kMeetingsBodyBytes = 131072;

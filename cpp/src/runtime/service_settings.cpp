@@ -30,6 +30,8 @@ ServiceSettings resolve_service_settings(const Environment& env, const std::file
 	if (const std::optional<std::string_view> gateway = env.non_blank(kEnvDefaultGatewayUrl)) {
 		settings.default_gateway_url = std::string(*gateway);
 	}
+	settings.checkin_policy =
+		checkin::read_checkin_policy(env.get(kEnvCheckinMinAssurance), env.get(kEnvCheckinPasskeyStreakWarn));
 	return settings;
 }
 

@@ -1,6 +1,7 @@
 #include "runtime/cernere_services.hpp"
 
 #include <cstddef>
+#include <string_view>
 #include <utility>
 
 namespace aedilis::runtime {
@@ -28,6 +29,12 @@ CernereServices::CernereServices(const ServiceSettings& settings, std::string cl
 
 CernereServices::~CernereServices() {
 	stop();
+}
+
+cernere::ProjectRequest CernereServices::project_request() {
+	return [this](std::string_view module, std::string_view action, const portus::Json& payload) {
+		return project_.request(module, action, payload);
+	};
 }
 
 void CernereServices::start() {

@@ -8,12 +8,19 @@
 
 namespace aedilis::auth {
 
+std::expected<AuthIdentity, portus::Reply> authenticate(const portus::Headers& headers,
+	const TokenVerifier& verifier) {
+	const std::optional<std::string> token = request_token(headers);
+	if (!token || token->empty()) return std::unexpected(http::error_reply(401, "unauthorized"));
+	std::optional<AuthIdentity> caller = verifier.verify(*token);
+	if (!caller) return std::unexpected(http::error_reply(401, "invalid_token"));
+	return std::move(*caller);
+}
+
 portus::Handler require_auth(std::shared_ptr<const TokenVerifier> verifier, AuthenticatedHandler next) {
 	return [verifier = std::move(verifier), next = std::move(next)](portus::RequestContext& ctx) -> portus::Reply {
-		const std::optional<std::string> token = request_token(ctx.headers);
-		if (!token || token->empty()) return http::error_reply(401, "unauthorized");
-		const std::optional<AuthIdentity> caller = verifier->verify(*token);
-		if (!caller) return http::error_reply(401, "invalid_token");
+		std::expected<AuthIdentity, portus::Reply> caller = authenticate(ctx.headers, *verifier);
+		if (!caller) return std::move(caller.error());
 		return next(ctx, *caller);
 	};
 }

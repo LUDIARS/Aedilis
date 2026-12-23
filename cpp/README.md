@@ -51,6 +51,7 @@ CTest は 2 件。
 | `src/cernere/` | Cernere への接続。プロジェクト WebSocket、Composite (移植元は `LICENSE` と `composite_error.hpp`) |
 | `src/facility/` | 施設マスタ (`facilities.json`)、施設キャッシュ、`/api/facilities` |
 | `src/reservation/` | 予約の表、入力の検査、表示形、`/api/reservations` |
+| `src/checkin/` | 出席の記録。ゲートウェイの署名と登録、GPS と写真 (`exif/`)、Memoria への通知、`/api/checkin*` と `/api/admin/gateways` |
 | `src/meetings/` | Google OAuth の設定 (会議の本体は段階 6) |
 | `src/persistence/` | PostgreSQL の窓口。順番待ち、トランザクション、値の型、エラーの分類、起動時の検査 |
 | `contracts/` | Augur 契約の述語 |
@@ -75,7 +76,7 @@ node <Augur>/bin/augur.mjs inject check --project cpp
 | 4〜8 | 会議ページ | 6 | 未実装 |
 | 9 | `/api/me` | 3 | 実装済み |
 | 10〜19 | 施設、予約 | 4 | 実装済み |
-| 20〜27 | チェックイン、ゲートウェイ | 5 | 未実装 |
+| 20〜27 | チェックイン、ゲートウェイ | 5 | 実装済み |
 | 28〜35 | Managed Meet | 7 | 未実装 |
 | 36〜59 | 会議 | 6 | 未実装 |
 | 60〜84 | GLab 委譲 | 8 | 未実装 |
@@ -158,9 +159,21 @@ const std::string owner = database.transact([&](SqlSession& session) {
 |---|---|---|
 | 日時の書き方 | V8 が読める形すべて | ISO 8601 だけ。`2028/01/01` などは、予約の作成と変更では 400、一覧の `from`・`to` では無視 |
 | 予約の作成と変更の本文 | 上限なし | 64 KiB。超過は 413 `Payload Too Large` |
-| 本文の JSON | 上限なし | 深さ 64、値 65536 個まで。超えたら JSON として読めない本文と同じ応答 |
+| 本文の JSON (全経路) | 上限なし | 深さ 64、値 65536 個まで。超えたら JSON として読めない本文と同じ応答 |
 | 施設マスタの大きさ | 上限なし | 1 MiB。超えたら警告を出し、施設なしで起動する |
 | 施設マスタを読めないときの警告 | Node の例外の文 | 固定の文。ファイルの中身は出さない |
+
+### チェックイン
+
+| 項目 | Node | C++ |
+|---|---|---|
+| 写真以外の本文 | 上限なし | 64 KiB。超過は 413 `{"error":"payload_too_large"}` |
+| 測位の時刻 `positionAt` | 数値か、V8 が読める日時 | 数値か ISO 8601。他は 400 `invalid_input` |
+| 署名された `issuedAt` が整数でないか 2^53 以上 | 2^53 以上の整数は記録され、以後の一覧が 500 になる | 記録せずに 500 |
+| Memoria への通知 | 制限時間が無く、転送 (3xx) に従い、同時に何件でも送る | 1 件ずつ順に送る。10 秒で打ち切り、転送に従わない。256 件を超えて待たせない |
+| 管理者の一覧に付ける GLab プロフィール | 全員分を一度に Cernere へ聞く | 同時に 16 人まで。始めてから 10 秒を過ぎたら、残りの人は `null` |
+| Exif の読み取り | 空の extent を 1 つずつ数えるため、細工した HEIC で長く止まる | まとめて飛ばす。結果は同じ |
+| 契約 C-3 (GPS の記録に写真と位置を残さない) | 実行時に観測する | CTest だけで確かめる。観測には記録後の読み取りが 2 回要るため |
 
 ### データベース
 

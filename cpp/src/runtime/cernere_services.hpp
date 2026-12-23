@@ -9,6 +9,7 @@
 #include "auth/public_keys.hpp"
 #include "auth/token_verifier.hpp"
 #include "cernere/project_client.hpp"
+#include "cernere/project_requests.hpp"
 #include "portus/event_loop.hpp"
 #include "portus/log.hpp"
 #include "portus/thread_pool.hpp"
@@ -33,6 +34,9 @@ public:
 
 	// Verifies with the keys loaded so far. Stays valid after this object is gone.
 	[[nodiscard]] const std::shared_ptr<const auth::TokenVerifier>& tokens() const noexcept { return tokens_; }
+
+	// Asks Cernere over the project connection. Call it only while this object exists.
+	[[nodiscard]] cernere::ProjectRequest project_request();
 
 private:
 	std::shared_ptr<std::atomic<bool>> cancelled_;

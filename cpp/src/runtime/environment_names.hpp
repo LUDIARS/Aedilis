@@ -23,7 +23,11 @@ inline constexpr std::string_view kEnvGoogleClientSecret = "AEDILIS_GOOGLE_CLIEN
 // Shared with GLab, which signs the groups of a booking request with it. Node reads it for every request.
 inline constexpr std::string_view kEnvBookingContextSecret = "GLAB_AEDILIS_CONTEXT_SECRET";	// secret
 
-inline constexpr std::array<std::string_view, 14> kServiceEnvironmentNames = {
+inline constexpr std::string_view kEnvCheckinMinAssurance = "CHECKIN_MIN_ASSURANCE";
+inline constexpr std::string_view kEnvCheckinPasskeyStreakWarn = "CHECKIN_PASSKEY_STREAK_WARN";
+inline constexpr std::string_view kEnvMemoriaWebhookUrl = "MEMORIA_WEBHOOK_URL";	// may hold a secret
+
+inline constexpr std::array<std::string_view, 17> kServiceEnvironmentNames = {
 	kEnvCernereBaseUrl,
 	kEnvPublicUrl,
 	kEnvProjectClientId,
@@ -38,6 +42,9 @@ inline constexpr std::array<std::string_view, 14> kServiceEnvironmentNames = {
 	kEnvGoogleClientId,
 	kEnvGoogleClientSecret,
 	kEnvBookingContextSecret,
+	kEnvCheckinMinAssurance,
+	kEnvCheckinPasskeyStreakWarn,
+	kEnvMemoriaWebhookUrl,
 };
 
 }

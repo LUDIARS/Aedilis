@@ -4,13 +4,14 @@
 #include <optional>
 #include <string>
 
+#include "checkin/checkin_policy.hpp"
 #include "runtime/admin_ids.hpp"
 #include "runtime/environment.hpp"
 
 namespace aedilis::runtime {
 
-// No secret is held here: CERNERE_PROJECT_CLIENT_SECRET and AEDILIS_DATABASE_URL stay in the Environment
-// snapshot and are read by the areas that use them.
+// No secret is held here: CERNERE_PROJECT_CLIENT_SECRET, AEDILIS_DATABASE_URL, GLAB_AEDILIS_CONTEXT_SECRET and
+// MEMORIA_WEBHOOK_URL stay in the Environment snapshot and are read by the areas that use them.
 struct ServiceSettings {
 	int port = 17502;							// configured value; /api/health echoes it, not the bound port
 	std::filesystem::path data_dir;				// absolute; only printed in the startup banner
@@ -21,6 +22,7 @@ struct ServiceSettings {
 	std::string cernere_client_id;				// trimmed; an identifier, not a secret (printed at startup)
 	AdminIds admin_ids;
 	std::optional<std::string> default_gateway_url;	// trimmed; nullopt when unset or blank
+	checkin::CheckinPolicy checkin_policy;
 };
 
 // Call after assert_required_env succeeded (the required values are then non-blank).

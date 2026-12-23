@@ -52,6 +52,36 @@ add_library(aedilis_core STATIC
 	src/cernere/project_client.cpp
 	src/cernere/project_requests.cpp
 	src/cernere/vantan_profile.cpp
+	src/checkin/attendance.cpp
+	src/checkin/attendance_lists.cpp
+	src/checkin/attendance_notifier.cpp
+	src/checkin/attendance_store.cpp
+	src/checkin/attestation.cpp
+	src/checkin/attestation_checkin.cpp
+	src/checkin/checkin_handlers.cpp
+	src/checkin/checkin_policy.cpp
+	src/checkin/checkin_routes.cpp
+	src/checkin/event_counts.cpp
+	src/checkin/exif/heic.cpp
+	src/checkin/exif/jpeg.cpp
+	src/checkin/exif/photo_exif.cpp
+	src/checkin/exif/taken_at.cpp
+	src/checkin/exif/tiff.cpp
+	src/checkin/gateway_admin.cpp
+	src/checkin/gateway_auth.cpp
+	src/checkin/gateway_registry.cpp
+	src/checkin/gateway_token.cpp
+	src/checkin/geo_point.cpp
+	src/checkin/gps_admission.cpp
+	src/checkin/gps_checkin.cpp
+	src/checkin/gps_input.cpp
+	src/checkin/gps_photo_store.cpp
+	src/checkin/gps_refusal.cpp
+	src/checkin/location_statement.cpp
+	src/checkin/policy_summary.cpp
+	src/checkin/signed_token.cpp
+	src/checkin/sliding_window_limiter.cpp
+	src/checkin/student_profiles.cpp
 	src/facility/facility_cache.cpp
 	src/facility/facility_json.cpp
 	src/facility/facility_routes.cpp
@@ -124,9 +154,12 @@ if(BUILD_TESTING)
 	add_executable(aedilis_tests
 		tests/support/main.cpp
 		tests/support/booking_tables.cpp
+		tests/support/checkin_tables.cpp
+		tests/support/ed25519_key.cpp
 		tests/support/fake_authority.cpp
 		tests/support/loopback_server.cpp
 		tests/support/paseto_signer.cpp
+		tests/support/photo_builder.cpp
 		tests/auth/authenticated_route_test.cpp
 		tests/auth/public_keys_test.cpp
 		tests/auth/request_token_test.cpp
@@ -141,6 +174,31 @@ if(BUILD_TESTING)
 		tests/cernere/project_client_test.cpp
 		tests/cernere/project_requests_test.cpp
 		tests/cernere/vantan_profile_test.cpp
+		tests/checkin/attendance_lists_test.cpp
+		tests/checkin/attendance_notifier_test.cpp
+		tests/checkin/attendance_store_test.cpp
+		tests/checkin/attestation_checkin_test.cpp
+		tests/checkin/attestation_test.cpp
+		tests/checkin/checkin_handlers_test.cpp
+		tests/checkin/checkin_policy_test.cpp
+		tests/checkin/event_counts_test.cpp
+		tests/checkin/exif/heic_test.cpp
+		tests/checkin/exif/jpeg_test.cpp
+		tests/checkin/exif/photo_exif_test.cpp
+		tests/checkin/exif/taken_at_test.cpp
+		tests/checkin/exif/tiff_test.cpp
+		tests/checkin/gateway_admin_test.cpp
+		tests/checkin/gateway_registry_test.cpp
+		tests/checkin/gateway_token_test.cpp
+		tests/checkin/geo_point_test.cpp
+		tests/checkin/gps_admission_test.cpp
+		tests/checkin/gps_checkin_test.cpp
+		tests/checkin/gps_input_test.cpp
+		tests/checkin/gps_refusal_test.cpp
+		tests/checkin/location_statement_test.cpp
+		tests/checkin/signed_token_test.cpp
+		tests/checkin/sliding_window_limiter_test.cpp
+		tests/checkin/student_profiles_test.cpp
 		tests/facility/facility_cache_test.cpp
 		tests/facility/facility_json_test.cpp
 		tests/facility/facility_routes_test.cpp

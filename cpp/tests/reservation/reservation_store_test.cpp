@@ -107,3 +107,15 @@ AEDILIS_TEST(reservation_changes_are_stored) {
 		== "UPDATE reservation SET start_at = $1, end_at = $2, purpose = $3, state = $4, updated_at = $5 WHERE id = $6");
 	CHECK(recorder.sent.values == Values({"60000", "120000", "p", "cancelled", "8", "one"}));
 }
+
+AEDILIS_TEST(reservation_that_covers_a_time_is_found) {
+	Recorder none;
+	CHECK(!find_confirmed_reservation_id(none.database, "alice", "room-a", 90000));
+	CHECK(none.sent.sql == "SELECT id FROM reservation WHERE owner_user_id = $1 AND facility_id = $2 "
+		"AND state = 'confirmed' AND start_at <= $3 AND end_at > $4 ORDER BY start_at DESC LIMIT 1");
+	CHECK(none.sent.values == Values({"alice", "room-a", "90000", "90000"}));
+	Recorder one([](const portus::DbQuery&, portus::DbResult& result) {
+		aedilis::testing::answer(result, {{"id", kOidText}}, {{"one"}});
+	});
+	CHECK(find_confirmed_reservation_id(one.database, "alice", "room-a", 90000) == "one");
+}

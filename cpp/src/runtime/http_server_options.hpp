@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "http/admission.hpp"
 #include "portus/http.hpp"
 #include "portus/log.hpp"
 
@@ -21,10 +22,11 @@ namespace aedilis::runtime {
 inline constexpr int kRequestTimeoutMs = 120000;
 inline constexpr std::size_t kWorkerThreads = 4;
 
-// Everything above plus the fallback replies, the body limits and the unhandled-error guard.
+// Everything above plus the fallback replies, the body limits and the unhandled-error guard. admission runs before
+// the body of a matched request is received.
 // http_log receives Portus' own records (keep its threshold at warn: Node writes no access log);
 // app_log receives the guard's records.
 [[nodiscard]] portus::HttpServerOptions service_http_options(std::vector<portus::RouteDef> routes,
-	portus::Logger http_log, portus::Logger app_log);
+	http::Admission admission, portus::Logger http_log, portus::Logger app_log);
 
 }

@@ -34,6 +34,10 @@ struct ReservationFilter {
 [[nodiscard]] bool has_conflict(persistence::SqlSession& session, std::string_view facility_id, const TimeSpan& time,
 	std::string_view ignored_id = {});
 
+// The confirmed reservation of the person that covers the moment in the facility, the latest start first.
+[[nodiscard]] std::optional<std::string> find_confirmed_reservation_id(persistence::SqlSession& session,
+	std::string_view user_id, std::string_view facility_id, std::int64_t at_ms);
+
 // Store a confirmed reservation with a new ID.
 [[nodiscard]] Reservation insert_reservation(persistence::SqlSession& session, std::string facility_id,
 	std::string owner_user_id, const TimeSpan& time, std::string purpose, std::int64_t now_ms);

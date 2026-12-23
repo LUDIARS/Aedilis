@@ -18,7 +18,9 @@
     },
     {
       "pathPattern": "(^|/)checkin-spike/CONTRACTS\\.md$"
-    }
+    },
+    { "pathPattern": "(^|/)cpp/(?:src|tests)/checkin/.+$" },
+    { "pathPattern": "(^|/)cpp/contracts/(?:checkin|location)_purpose\\.hpp$" }
   ],
   "cardTemplate": "Summarise the \"attendance-checkin\" domain: attestation 検証 (本人 token 経路 / gateway 経路) → assurance ポリシー → attendance 記録。",
   "specRefs": [

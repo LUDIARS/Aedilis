@@ -51,15 +51,19 @@ private:
 			std::make_shared<const portus::PasetoKeyRing>(), "https://ae.example", aedilis::auth::UserIds{});
 		auto facilities = std::make_shared<const aedilis::facility::LocalFacilitySource>(
 			std::vector<aedilis::facility::Facility>());
-		auto routes = aedilis::runtime::service_routes(settings,
-			{.database = std::move(database), .tokens = std::move(tokens), .facilities = std::move(facilities),
-				.booking_context_secret = {}},
-			public_root_.path());
+		const portus::Logger log("app", portus::LogLevel::Info, {sink_});
+		// No request of these tests gets past the login, so nothing is announced and Cernere is never asked.
+		const aedilis::runtime::RouteServices services{.database = std::move(database), .tokens = std::move(tokens),
+			.facilities = std::move(facilities), .booking_context_secret = {},
+			.notify_attendance = [](const aedilis::checkin::AttendanceEvent&) {},
+			.ask_cernere = [](std::string_view, std::string_view, const portus::Json&) { return portus::Json(); },
+			.log = log};
+		auto routes = aedilis::runtime::service_routes(settings, services, public_root_.path());
 		routes.emplace_back("GET", "/test/failure",
 			[](portus::RequestContext&) -> portus::Reply { throw std::runtime_error("private value"); });
 		routes.emplace_back("POST", "/test/body", [](portus::RequestContext&) { return portus::Reply(204); });
-		return aedilis::runtime::service_http_options(std::move(routes),
-			portus::Logger("http", portus::LogLevel::Warn, {sink_}), portus::Logger("app", portus::LogLevel::Info, {sink_}));
+		return aedilis::runtime::service_http_options(std::move(routes), aedilis::runtime::service_admission(services),
+			portus::Logger("http", portus::LogLevel::Warn, {sink_}), log);
 	}
 
 	aedilis::testing::TemporaryDirectory public_root_;
@@ -130,6 +134,34 @@ AEDILIS_TEST(http_reservation_bodies_are_limited_to_64_kib) {
 	const HttpAnswer answer = service.request("POST", "/api/reservations", "Content-Length: 65537\r\n");
 	CHECK(answer.status == 413);
 	CHECK(answer.headers.get("cache-control") == "private, no-store");
+}
+
+// test/routes.test.ts and test/gps-checkin-route.test.ts: nothing of the check-in is open to the public.
+AEDILIS_TEST(http_checkin_requires_a_login_or_a_gateway) {
+	const ServiceUnderTest service;
+	constexpr std::string_view kJsonBody = "Content-Type: application/json\r\nContent-Length: 0\r\n";
+	for (const std::string_view path : {"/api/checkin/verify", "/api/checkin/gps", "/api/admin/gateways"}) {
+		const HttpAnswer answer = service.request("POST", path, kJsonBody);
+		CHECK(answer.status == 401);
+		CHECK(answer.body == R"({"error":"unauthorized"})");
+	}
+	for (const std::string_view path : {"/api/checkin/mine", "/api/checkin", "/api/admin/gateways"}) {
+		CHECK(service.request("GET", path).status == 401);
+	}
+	for (const std::string_view path : {"/api/checkin/gateway-verify", "/api/checkin/events-summary"}) {
+		const HttpAnswer answer = service.request("POST", path, kJsonBody);
+		CHECK(answer.status == 401);
+		CHECK(answer.body == R"({"error":"unauthorized","code":"GATEWAY_TOKEN_REQUIRED"})");
+	}
+}
+
+AEDILIS_TEST(http_checkin_bodies_are_limited) {
+	const ServiceUnderTest service;
+	const HttpAnswer json = service.request("POST", "/api/checkin/verify", "Content-Length: 65537\r\n");
+	CHECK(json.status == 413);
+	CHECK(json.body == R"({"error":"payload_too_large"})");
+	// Who may not check in does not learn anything about the photo, and it is not received.
+	CHECK(service.request("POST", "/api/checkin/gps", "Content-Length: 10551297\r\n").status == 401);
 }
 
 AEDILIS_TEST(http_head_answers_like_get_without_a_body) {

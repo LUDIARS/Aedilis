@@ -83,3 +83,20 @@ AEDILIS_TEST(settings_trim_values_and_keep_absent_gateway_null) {
 	CHECK(settings.data_dir == cwd / "data");
 	CHECK(settings.facilities_path == cwd / "facilities.json");
 }
+
+AEDILIS_TEST(settings_of_the_checkin) {
+	using aedilis::checkin::Assurance;
+	using aedilis::checkin::CheckinPolicy;
+	Environment::Entries values{
+		{"CERNERE_BASE_URL", "http://127.0.0.1:8080"},
+		{"AEDILIS_PUBLIC_URL", "https://ae.example"},
+		{"CERNERE_PROJECT_CLIENT_ID", "client"},
+		{"CERNERE_PROJECT_CLIENT_SECRET", "secret"},
+	};
+	const std::filesystem::path cwd = std::filesystem::temp_directory_path().lexically_normal() / "checkout";
+	CHECK(aedilis::runtime::resolve_service_settings(Environment(values), cwd).checkin_policy == CheckinPolicy());
+	values["CHECKIN_MIN_ASSURANCE"] = "high";
+	values["CHECKIN_PASSKEY_STREAK_WARN"] = "3";
+	CHECK(aedilis::runtime::resolve_service_settings(Environment(values), cwd).checkin_policy
+		== (CheckinPolicy{Assurance::High, 3}));
+}

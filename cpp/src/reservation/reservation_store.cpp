@@ -77,6 +77,16 @@ bool has_conflict(persistence::SqlSession& session, std::string_view facility_id
 		{facility_id, time.end_at, time.start_at, ignored_id}).has_value();
 }
 
+std::optional<std::string> find_confirmed_reservation_id(persistence::SqlSession& session, std::string_view user_id,
+	std::string_view facility_id, std::int64_t at_ms) {
+	const std::optional<persistence::Row> row = session.get(
+		"SELECT id FROM reservation WHERE owner_user_id = ? AND facility_id = ? AND state = 'confirmed' "
+		"AND start_at <= ? AND end_at > ? ORDER BY start_at DESC LIMIT 1",
+		{user_id, facility_id, at_ms, at_ms});
+	if (!row) return std::nullopt;
+	return row->text("id");
+}
+
 Reservation insert_reservation(persistence::SqlSession& session, std::string facility_id, std::string owner_user_id,
 	const TimeSpan& time, std::string purpose, std::int64_t now_ms) {
 	Reservation created;

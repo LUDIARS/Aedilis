@@ -22,10 +22,11 @@ portus::CorsOptions service_cors() {
 	return cors;
 }
 
-portus::HttpServerOptions service_http_options(std::vector<portus::RouteDef> routes, portus::Logger http_log,
-	portus::Logger app_log) {
+portus::HttpServerOptions service_http_options(std::vector<portus::RouteDef> routes, http::Admission admission,
+	portus::Logger http_log, portus::Logger app_log) {
 	portus::HttpServerOptions options;
 	options.routes = std::move(routes);
+	options.admit = std::move(admission);
 	options.log = std::move(http_log);
 	options.middlewares.push_back(unhandled_error_guard(std::move(app_log)));
 	options.routing = service_routing();

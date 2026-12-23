@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "checkin/attendance_notifier.hpp"
 #include "facility/local_facility_source.hpp"
 #include "runtime/cernere_services.hpp"
 #include "runtime/env_bootstrap.hpp"
@@ -36,12 +37,22 @@ void run_service(const ServiceLogs& logs) {
 		facility::load_local_facilities(settings.facilities_path, logs.app));
 	CernereServices cernere(settings,
 		std::string(env.non_blank(kEnvProjectClientSecret).value_or(std::string_view())), logs.app);
-	auto routes = service_routes(settings,
-		{.database = database.session(), .tokens = cernere.tokens(), .facilities = facilities,
-			.booking_context_secret = std::string(env.get(kEnvBookingContextSecret).value_or(std::string_view()))},
-		cwd / kPublicDirectoryName);
+	checkin::AttendanceNotifier attendance_notifier(
+		std::string(env.non_blank(kEnvMemoriaWebhookUrl).value_or(std::string_view())), logs.app);
+	const RouteServices services{
+		.database = database.session(),
+		.tokens = cernere.tokens(),
+		.facilities = facilities,
+		.booking_context_secret = std::string(env.get(kEnvBookingContextSecret).value_or(std::string_view())),
+		.notify_attendance =
+			[&attendance_notifier](const checkin::AttendanceEvent& event) { attendance_notifier.notify(event); },
+		.ask_cernere = cernere.project_request(),
+		.log = logs.app,
+	};
+	auto routes = service_routes(settings, services, cwd / kPublicDirectoryName);
 	cernere.start();
-	serve_until_stopped(service_http_options(std::move(routes), logs.http, logs.app), settings.port,
+	serve_until_stopped(
+		service_http_options(std::move(routes), service_admission(services), logs.http, logs.app), settings.port,
 		[&settings, &logs](int bound_port) {
 			for (const std::string& line : startup_banner(settings, bound_port)) logs.app.info(line);
 		});

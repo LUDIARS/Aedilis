@@ -1,15 +1,14 @@
 #include "support/booking_tables.hpp"
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <utility>
 
 #include "persistence/db_error.hpp"
+#include "support/sql_values.hpp"
 #include "support/test.hpp"
 
 namespace aedilis::testing {
@@ -22,28 +21,6 @@ using persistence::Row;
 using persistence::SqlValue;
 using persistence::SqlValues;
 using reservation::Reservation;
-
-std::string text_of(const SqlValue& value) {
-	return std::string(value.view().value_or(std::string_view()));
-}
-
-std::int64_t number_of(const SqlValue& value) {
-	const std::string text = text_of(value);
-	std::int64_t number = 0;
-	const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), number);
-	if (error != std::errc() || end != text.data() + text.size()) throw std::logic_error("not a number: " + text);
-	return number;
-}
-
-Cell optional_cell(const std::optional<std::string>& text) {
-	return text ? Cell(*text) : Cell(nullptr);
-}
-
-std::vector<Row> one_row(std::initializer_list<const char*> names, std::vector<Cell> cells) {
-	std::vector<Row> rows;
-	rows.emplace_back(std::make_shared<const ColumnNames>(names.begin(), names.end()), std::move(cells));
-	return rows;
-}
 
 std::vector<Row> reservation_rows(std::vector<Reservation> reservations, std::size_t limit) {
 	const auto names = std::make_shared<const ColumnNames>(ColumnNames{"id", "facility_id", "owner_user_id",

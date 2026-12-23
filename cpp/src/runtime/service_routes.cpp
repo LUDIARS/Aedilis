@@ -5,6 +5,8 @@
 #include <utility>
 
 #include "auth/me_route.hpp"
+#include "checkin/checkin_routes.hpp"
+#include "checkin/gps_admission.hpp"
 #include "facility/facility_routes.hpp"
 #include "identity/corpus_manifest.hpp"
 #include "reservation/reservation_routes.hpp"
@@ -38,8 +40,15 @@ std::vector<portus::RouteDef> service_routes(const ServiceSettings& settings, co
 		{.database = services.database, .source = services.facilities}, services.tokens));
 	append(routes, reservation::reservation_routes({.database = services.database, .facilities = services.facilities,
 		.context_secret = services.booking_context_secret, .local_to_utc = &local_time_to_utc}, services.tokens));
+	append(routes, checkin::checkin_routes({.database = services.database, .notify = services.notify_attendance,
+		.ask_cernere = services.ask_cernere, .policy = settings.checkin_policy, .local_to_utc = &local_time_to_utc,
+		.log = services.log}, services.tokens));
 	append(routes, public_asset_routes(public_root));
 	return routes;
+}
+
+http::Admission service_admission(const RouteServices& services) {
+	return checkin::gps_admission(services.tokens);
 }
 
 }

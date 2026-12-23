@@ -1,5 +1,6 @@
 #pragma once
 // Routes that need a signed-in caller (requireAuth, requireAdmin; auth.md §2.3.2, §2.3.4).
+#include <expected>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -14,9 +15,13 @@ namespace aedilis::auth {
 // middleware is missing). The GLab routes call the same handlers with the identity of a delegation.
 using AuthenticatedHandler = std::function<portus::Reply(portus::RequestContext& ctx, const AuthIdentity& caller)>;
 
-// 401 {"error":"unauthorized"} without a token, 401 {"error":"invalid_token"} when it does not verify, otherwise
-// next(ctx, caller). A malformed cernere_token cookie throws MalformedTokenCookie (500, as in Node).
-// verifier must not be null.
+// The caller, or the reply for a request without one: 401 {"error":"unauthorized"} without a token and 401
+// {"error":"invalid_token"} when it does not verify. Needs only the headers and does not block.
+// Throws MalformedTokenCookie (500, as in Node) for a malformed cernere_token cookie.
+[[nodiscard]] std::expected<AuthIdentity, portus::Reply> authenticate(const portus::Headers& headers,
+	const TokenVerifier& verifier);
+
+// The reply of authenticate, or next(ctx, caller). verifier must not be null.
 [[nodiscard]] portus::Handler require_auth(std::shared_ptr<const TokenVerifier> verifier, AuthenticatedHandler next);
 
 // 403 {"error":"admin_required"} unless the caller is in AEDILIS_ADMIN_IDS. Compose inside require_auth.
